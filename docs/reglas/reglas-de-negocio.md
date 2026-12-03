@@ -1,94 +1,129 @@
-# **Zentheris - Reglas de Negocio y Modelo de Datos (v4.9)**
+# **Zentheris - Reglas de Negocio y Modelo de Datos (v4.10)**
 
-**Versión 4.9 · 03/11/2026 (reducida el 18/11/2026).** Se retiraron, sin cambiar ninguna regla, §7.2, §9.1 a 9.4, «Parte 2: Explicación sencilla» y «Resumen de cambios frente al diccionario v3.1»; el texto completo del 05/11/2026 sigue en el historial de git del repositorio. Fuentes: v4.8 y el registro de decisiones de cierre de pendientes del 03/11/2026 (`00_estado-y-pendientes/registro-decisiones.md`, DC-01 a DC-58, tomadas con la autonomía que delegó Nicolás) y la calibración de umbrales v1 (`04_datos-simulados/calibracion-umbrales-v1/`). Fuentes de la v4.8: v4.6, pedido de Nicolás del 02/11/2026 de pintar el pico en rojo y de evitar que se confunda con «Crítico»; v4.5, revisión de Nicolás del 02/11/2026 sobre las pantallas v4.5 en Figma, v4.4, decisiones de Nicolás del 02/11/2026 sobre la propuesta v4.5 y la revisión de la v4.4, contrato API `zentheris-api` 0.2.5 (sustituye a la 0.2.4 de la v4.8), acta 04 de `perfiles_simulacion` y paquete Avance 03 (conjuntos calibrados v1.0).
+**Versión 4.10 · 02/12/2026 (America/Bogota).** Sustituye a la v4.9, que queda como histórica en el historial de git del repositorio. Fuentes de esta versión: el registro de decisiones (`00_estado-y-pendientes/registro-decisiones.md`, DC-59 a DC-73, con DC-69 corregida el 02/12/2026), el contrato `zentheris-api` 0.2.10 y la especificación de requerimientos v2.3 (`08_documentacion-tecnica/requerimientos/especificacion-requerimientos.md`, RF-001 a RF-096, RNF-01 a RNF-22, RD-01 a RD-08 y Anexo A).
 
-**Documento maestro del MVP.** Agrupa las reglas de negocio formales, el diccionario de datos actualizado (18 tablas), el modelo matemático del simulador, la descripción de todas las pantallas validadas y la lista de trabajo pendiente de diseño. Reemplaza a la v4.8 y anteriores, y complementa al diccionario de datos v3.1 (que queda como comparativa). Los endpoints se definen en el contrato API `zentheris-api` 0.2.5 (archivo OpenAPI aparte, `03_api/`; validación estructural propia sin errores, lint oficial con Redocly pendiente de correr por el equipo), derivado de este documento.
+**Mapa del documento:**
 
-**Estado:** la estructura de datos está cerrada (D-SQL-1 a D-SQL-5 resueltas en la v4.9, sección 3) y los umbrales de estado quedaron calibrados (v1, sección 8). Con este documento se puede crear la base de datos en Supabase y construir la interfaz y el backend sin cambios adicionales de modelo. La base de datos **aún no está creada**: se crea cuando Nicolás autorice el paso a desarrollo. Lo que sigue abierto depende de terceros (sección 10). La v4.4 mantiene las 18 tablas y los catálogos de la v4.3: sus cambios son de reglas, definiciones de diseño pendiente y cierre de los parámetros de simulación.
+| Si buscas… | Ve a | Qué encuentras |
+| :---- | :---- | :---- |
+| Las reglas de negocio | Sección 1 | 107 reglas RN en 19 bloques, con un índice por tema y tipo al comienzo de la sección |
+| Qué queda para después del MVP | Sección 2 y bloque XVIII | Funciones de la Fase 2 |
+| Los datos: tablas, campos y relaciones | Sección 3 | Diccionario de las 18 tablas, cardinalidades, integridad, seguridad por fila y almacenamiento |
+| Un ejemplo de uso completo | Sección 4 | El recorrido de Andrés, de principio a fin |
+| Cómo se simula el consumo | Sección 5 | Modelo matemático, semilla, campos JSON y condiciones de validez |
+| Las pantallas | Secciones 6 y 7 | 6.1 a 6.18: pantallas validadas; 6.19: gráficos; 7.1: pantallas complementarias; 7.3: estados de cada pantalla |
+| Umbrales y parámetros | Sección 8 | Parámetros de simulación cerrados y umbrales de estado v1 |
+| De dónde salen las decisiones | Sección 9 | Resumen de DC-01 a DC-73; el detalle está en el registro de decisiones |
+| Qué falta y depende de terceros | Sección 10 | Pendientes externos; la lista completa está en `PENDIENTES.md` |
+| Qué cambió en cada versión | Inicio y anexo final | Cambios de la v4.10 y el historial de versiones anteriores |
+| Los endpoints y los requisitos | Documentos aparte | Contrato `03_api/zentheris-api.yaml`; especificación `08_documentacion-tecnica/requerimientos/` |
 
-**Cambios de la v4.9 (03/11/2026):** cierre de los pendientes previos al backend (registro DC-01 a DC-58, sección 9.5): (1) umbrales normal/elevado/crítico calibrados con el simulador (RN-XI-07, archivo `umbrales-estado.v1.json`); (2) definición de referencias, comparación entre periodos, pico y proyección al cierre (RN-XI-03, RN-XI-04, RN-XIII-01, RN-XIII-03, RN-XIII-05); (3) generación horaria por recuperación antes de cada consulta y evaluación de alertas solo sobre horas en vivo (RN-IV-05, RN-XIV-07); (4) backfill síncrono confirmado con medición local e inserción por lotes (RN-X-03); (5) cierre del modelo D-SQL-1 a D-SQL-5: `hogar_miembros.usuario_id` e `invitaciones_hogar.invitado_por` opcionales con borrado a nulo, `hogares.perfil_simulacion_id` obligatorio, restricciones de coherencia y RLS (sección 3); (6) Supabase, SMTP (Brevo), contraseña, Storage y JWT (RN-I-02, RN-IX-02, RN-IX-03); (7) formatos de `regla_origen`, `clave_evento` y `consejos.categoria`; (8) transición energética ratificada fuera del MVP. Sigue en 18 tablas, sin columnas nuevas. El documento v4.8 queda como histórico.
+**Documento maestro del MVP.** Agrupa las reglas de negocio formales, el diccionario de datos (18 tablas), el modelo matemático del simulador y la descripción de todas las pantallas y sus estados. Los endpoints se definen en el contrato API `zentheris-api` 0.2.10 (`03_api/zentheris-api.yaml`), derivado de este documento. Los requisitos del sistema están en la especificación de requerimientos (`08_documentacion-tecnica/requerimientos/especificacion-requerimientos.md`).
 
-**Cambios de la v4.8 (02/11/2026):** decisiones de Nicolás sobre el catálogo de textos: (1) la referencia del cierre de mes (alerta RN-XIV-07 y consejo general de RN-XV-07) es siempre la del hogar (meta activa o promedio histórico), porque la alerta es única por hogar; la preferencia `base_comparacion` de cada miembro solo cambia las cards individuales (RN-XI-03, RN-XI-04, RN-XVI-03); (2) al cerrar sesión en Onboarding o Invitación recibida, la ficha de usuario (RN-IX-01) persiste; solo se cancela la creación del hogar. Sin tablas nuevas ni cambios de campos: siguen 18 tablas. **Pendiente:** verificación de las plantillas de correo de Supabase y revisión en dispositivo de los textos.
+**Estado (02/12/2026):** la estructura de datos está cerrada (sección 3) y los umbrales de estado están calibrados con datos simulados (v1, sección 8). La base de datos se creó el 08/11/2026 en Supabase (6 migraciones aplicadas). El contrato vigente es el 0.2.10, y la fase 10 del backend se fusionó el 26/11/2026; se probó solo con bases imitadas, no contra Supabase real. Lo que sigue abierto depende de terceros (sección 10). El historial de versiones está en el anexo final.
 
-**Cambios de la v4.7 (02/11/2026):** a pedido de Nicolás, el pico del gráfico se pinta en rojo claro (`chart/peak` = #F59099, red-400 de la paleta), no en cian. Para que no se confunda con el estado crítico (`status/error` #EF4444), RN-XIII-03 fija una regla de separación: el pico no usa componentes de estado ni la palabra de estado, su etiqueta es neutra y el rojo de estado queda solo para «Crítico» (D17, que reemplaza a D12 y ajusta la D5). Sin tablas nuevas ni cambios de campos: siguen 18 tablas. **Pendiente:** verificar en dispositivo y con daltonismo; no hay accesibilidad certificada. El documento v4.6 queda como histórico.
+**Cambios de la v4.10 (02/12/2026):** incorpora las decisiones aprobadas DC-59 a DC-73 y sincroniza el documento con la especificación de requerimientos v2.3. Sin tablas ni columnas nuevas: siguen 18 tablas.
 
-**Cambios de la v4.6 (02/11/2026):** a partir de la revisión de Nicolás de las pantallas v4.5 en Figma: (1) el pico del gráfico lleva un color propio, el cian `chart/peak` (#38BDF8), además de la etiqueta «Pico»; sigue sin rojo ni amarillo (RN-XIII-03, D12, que ajusta la D5); (2) «Cerrar sesión» tiene un segundo punto de acceso, en el Onboarding y en la Invitación recibida, con el alcance de cancelar la creación del hogar (RN-IX-08, D13); (3) queda aprobada la lista de operadores de la tarifa (RN-XVI-05, D14) y los íconos de Lavandería, Terraza, Garaje y Cuarto de servicio (D15); (4) el anillo de distribución por zona queda vigente en Historial (RN-XIII-04, D16). No hay tablas nuevas ni cambios de campos: siguen 18 tablas. El documento anterior (v4.5) queda como histórico.
-
-**Cambios de la v4.5 (02/11/2026):** Nicolás aceptó como decisión todas las recomendaciones de la propuesta v4.5 y de la revisión de la v4.4: (1) la card «Todo bajo control» solo aparece sin consejos pendientes (RN-XV-02, §7.2); (2) el anillo de zonas agrupa en «Otras zonas» desde la quinta zona y la lista muestra todas (RN-XIII-04); (3) formato numérico es-CO con decimales por unidad (RN-XII-08); (4) el pico se marca sin rojo, con la etiqueta «Pico»; el rojo queda para el estado crítico (RN-XIII-03); (5) el acumulado de hoy respeta el interruptor personal de comparación (RN-XI-04); (6) el estado `expirada` de las invitaciones se calcula al consultar (RN-X-05); (7) las alertas no leídas nunca se ocultan (RN-XIV-05); (8) una alerta por regla y zona al día, dicho de forma explícita (RN-XIV-08); (9) vigencia de los consejos pendientes de 7 días (RN-XV-05); (10) correcciones editoriales en §3, §4 y §6.5; (11) quedan ratificadas las decisiones 13, 17, 18 y 20 (sección 9.2). No hay tablas nuevas ni cambios de campos: siguen 18 tablas.
-
-**Cambios de la v4.4:** (1) el backfill forma parte de la transacción de creación del hogar y, si falla, no queda nada creado (RN-X-03); (2) el backend envía el correo de invitación y se definen los casos de invitación repetida (RN-X-05); (3) la salida del administrador es en dos pasos con las pantallas existentes (RN-II-04, RN-X-07); (4) Fuentes de datos oculta los valores en kW sin el permiso de ver consumo actual (RN-XVI-06, RN-XVII-01); (5) la ficha del usuario se crea en el primer acceso con sesión (RN-IX-01); (6) las invitaciones pendientes solo las ve el administrador (RN-X-08, RN-XVI-07); (7) la foto se sube directamente a Storage (RN-I-02); (8) los mensajes por estado se entregan como códigos (RN-XI-09); (9) la personalidad es un dato interno y el backend verifica membresía, rol y permiso en cada llamada (RN-X-04, RN-I-03); (10) los parámetros de las 5 personalidades quedan cerrados con el acta 04 y la semilla usa SHA-256 (secciones 5 y 8.1); (11) nota en la tabla 12 sobre la cocina de *Consumo compacto*; (12) tres definiciones de diseño pendiente, sin pantallas nuevas ni cambios de navegación (sección 7); (13) nuevo apartado 9.1 con las decisiones aceptadas por Nicolás y pendientes actualizados (secciones 9 y 10).
-
-**Cambios de la v4.3:** (1) la personalidad de simulación ya no se asigna al azar: se asigna por tipo de vivienda y zonas elegidas (RN-X-04), con 5 personalidades descritas en la tabla 12; (2) el catálogo de vivienda cambia a `apartamento`, `casa`, `apartaestudio`, `duplex` y `casa_campestre` (se quitan `cuarto` y `otro`); (3) el catálogo de zonas pasa de 6 a 9 (se agregan `terraza`, `garaje` y `cuarto_servicio`); (4) se definen las restricciones de zonas por tipo de vivienda y los filtros de la pantalla de onboarding (RN-X-02 y RN-X-09); (5) `perfiles_simulacion` agrega 3 columnas de base y `curva_horaria` pasa a ser una curva base más curvas propias por zona; (6) el simulador genera consumo solo para las zonas del hogar y no reparte el consumo de las zonas ausentes (RN-IV-07); (7) el modelo matemático (sección 5) usa curva y ruido por zona, con `ruido_config` común a todas las zonas, e incluye la estructura de los campos JSON; (8) se reescribe la condición de validez 6; (9) se corrige el ejemplo de Andrés; (10) la memoria e intensidad del ruido por zona queda como posible implementación futura (sección 2).
-
-**Cambios de la v4.2:** (1) `perfiles_simulacion` lista las 6 columnas de base, incluida lavandería; (2) `metas_consumo` agrega `fecha_inicio` y `fecha_fin`; (3) las vigencias de tarifa y de meta usan intervalo con el fin excluido; (4) se confirma `inactivo` como estado de membresía; (5) `clave_evento` es única; (6) `consejos_usuario` valida el estado contra la fecha; (7) la campana se muestra solo a quien tiene el permiso de recibir alertas; (8) cada hogar tiene una sola fuente principal.
-
-**Cambios de la v4.1:** Cerrar sesión queda solo en Configuración; el bloqueo por falta de permiso afecta solo las cards de datos (el saludo y la campana siguen visibles); los catálogos iniciales de alertas y consejos son ampliables; el texto de alerta crítica pasa a "Consumo crítico".
+1. Límite de 20 invitaciones por hogar al día (RN-X-05, DC-72).
+2. Abreviatura «k», negativos y tiempo relativo (RN-XII-08, DC-69 corregida).
+3. Meta reemplazada el mismo día en que empezó la anterior (RN-XVI-04 y tabla 14, DC-71).
+4. Rechazo de tarifas con mes futuro y valores mínimos de la tarifa (RN-XVI-05, DC-73).
+5. Gráficos de las pantallas y sus librerías (nueva sección 6.19, DC-63).
+6. Tabla resumen DC-59 a DC-73 (sección 9.2).
+7. Aclaraciones para que las reglas digan lo mismo que la especificación v2.3 y el código de `main` (`b199cca`): la recuperación de horas también corre antes de responder Consejos (RN-IV-05); registro con un correo ya usado (RN-IX-03); fallo al enviar la invitación (RN-X-05); correo coincidente al aceptar y aviso de nuevo miembro solo para los demás (RN-X-06); el administrador siempre ve la campana y recibe alertas (RN-XII-02, RN-XIV-06); cierre de mes sin referencia (RN-XIV-07); promedio diario como referencia de la meta (RN-XVI-04); valor de la fuente principal y prioridad de «Pausado» (RN-XVI-06).
+8. Reorganización del documento, sin cambiar ninguna regla: la sección 7 pasa a ser la continuación de la 6 («Pantallas complementarias y estados de las pantallas», con los mismos números 7.1 y 7.3); la sección 9 queda como resumen de decisiones (9.1 y 9.2) y se retira la lista de 25 decisiones asumidas, porque todas están escritas en las reglas, el diccionario o la sección 5; el historial de versiones pasa al anexo final; se actualizan los párrafos de estado.
+9. Organización para consultar rápido, sin cambiar ninguna regla ni ningún identificador: mapa del documento al inicio; índice de reglas por tema y tipo al comienzo de la sección 1; referencias «Ver también» entre reglas del mismo tema; las seis reglas más largas (RN-X-04, RN-X-05, RN-XII-08, RN-XIII-03, RN-XIV-07 y RN-XVI-05) quedan en sub-viñetas con el mismo contenido; títulos con mayúscula solo inicial; sección 10 actualizada con `PENDIENTES.md`.
 
 **Convenciones:**
+
 * Cada regla tiene un identificador `RN-<bloque>-<número>` para poder trazarla en pruebas y tareas.
 * Los valores y textos que aparecen en los mockups son ejemplos, no datos finales.
-* Las decisiones que no fueron tomadas explícitamente por el equipo, sino resueltas con la recomendación más simple y coherente, están listadas en la sección 9.
+* Las decisiones que dieron origen a las reglas están en el registro de decisiones (`00_estado-y-pendientes/registro-decisiones.md`); la sección 9 resume los grupos DC-01 a DC-73.
 * Fase 1 = MVP. Fase 2 = funciones posteriores (sección 2).
 
-# **1. Reglas de Negocio (Zentheris MVP)**
+# **1. Reglas de negocio**
 
-## **I. Identidad, Acceso y Privacidad**
+Las reglas se agrupan en 19 bloques (I a XIX). Los bloques I a VIII reúnen las reglas generales por tema y los bloques IX a XIX las reglas de cada flujo y pantalla; por eso un mismo tema puede tener reglas en dos bloques. Esta tabla las reúne por tema. Los identificadores no cambian, porque los citan los requerimientos, el contrato, las pruebas y el código.
+
+## **Índice de reglas por tema**
+
+| Tema | Tipo de regla | Reglas | Pantallas (secciones 6 y 7) | Datos (sección 3) |
+| :---- | :---- | :---- | :---- | :---- |
+| Cuenta, registro y acceso | Acceso y cuenta | RN-I-01, RN-I-02, RN-IX-01 a RN-IX-09 | 6.1, 6.2, 6.3, 6.11, 6.12, 6.13; 7.1 (3, 4, 5, 8) | Tablas 1, 2 y 3 |
+| Privacidad, seguridad y retención | Seguridad | RN-I-03, RN-XIX-01 a RN-XIX-03 | — | Integridad, seguridad y almacenamiento |
+| Hogar, tipo de vivienda y onboarding | Hogar y membresía | RN-II-05, RN-X-01 a RN-X-04, RN-X-09 | 7.1 (1, 2) | Tablas 4, 8, 9 y 10 |
+| Membresía, invitaciones y miembros | Hogar y membresía | RN-II-01, RN-II-02, RN-II-04, RN-X-05 a RN-X-08, RN-XVI-07 | 6.17; 7.1 (6, 7, 9, 10) | Tablas 6 y 7 |
+| Zonas y fuentes de datos | Datos | RN-III-01 a RN-III-03, RN-XII-03, RN-XVI-06 | 6.6, 6.7, 6.16 | Tablas 8, 9 y 10 |
+| Simulación y lecturas | Simulación y datos | RN-IV-01 a RN-IV-07 | 7.1 (2) | Tablas 11 y 12; secciones 5 y 8 |
+| Estados de consumo y referencias | Cálculo | RN-XI-01 a RN-XI-09 | 6.4, 6.6, 6.7 | Sección 8 (umbrales) |
+| Panel principal y zonas | Interfaz | RN-XII-01, RN-XII-02, RN-XII-04 a RN-XII-08 | 6.4, 6.6, 6.7, 6.19 | — |
+| Historial, pico y costo del periodo | Interfaz y cálculo | RN-XIII-01 a RN-XIII-07 | 6.5, 6.19 | Tablas 11 y 13 |
+| Alertas | Avisos | RN-VI-01, RN-VI-02, RN-VI-03, RN-VI-04, RN-VI-05, RN-XIV-01 a RN-XIV-09 | 6.9 | Tablas 15 y 16 |
+| Consejos | Avisos | RN-VI-03, RN-VI-05, RN-XV-01 a RN-XV-08 | 6.8 | Tablas 17 y 18 |
+| Configuración y preferencias | Configuración | RN-VII-01, RN-XVI-01 a RN-XVI-03 | 6.10 | Tabla 3 |
+| Tarifa y costo en COP | Dinero y metas | RN-V-01, RN-V-02, RN-XI-08, RN-XVI-05 | 6.15 | Tabla 13 |
+| Meta de consumo | Dinero y metas | RN-V-03, RN-XVI-04 | 6.14 | Tabla 14 |
+| Permisos y visibilidad | Permisos | RN-II-03, RN-XVII-01 a RN-XVII-05 | 7.3 | Tabla 4 |
+| Alcance: IA, exclusiones y Fase 2 | Alcance | RN-VIII-01, RN-XIII-07, RN-XV-08, RN-XVIII-01 a RN-XVIII-05 | 6.18 | Tabla 5; sección 2 |
+
+
+## **I. Identidad, acceso y privacidad**
 
 * **RN-I-01 · Autenticación segregada:** La seguridad y el acceso (contraseñas, recuperación) son delegados enteramente a Supabase (`auth.users`). Zentheris almacena únicamente una ficha de perfil (`usuarios`) vinculada 1:1, asegurando que el sistema no manipule credenciales en texto plano.  
-* **RN-I-02 · Gestión de foto de perfil:** El usuario puede agregar o eliminar una foto personal almacenada en Supabase Storage. Si la elimina o no la sube, el sistema genera automáticamente un avatar con sus iniciales. La app sube la foto directamente a la carpeta del usuario en Storage y el backend guarda solo su ruta en `avatar_url`. **(v4.9, DC-43)** Bucket privado `avatares`, ruta `{usuario_id}/avatar.{jpg|png|webp}`, máximo 2 MB; escribe solo el dueño; leen el dueño y los miembros activos de su hogar; la app la muestra con una URL firmada.  
+* **RN-I-02 · Gestión de foto de perfil:** El usuario puede agregar o eliminar una foto personal almacenada en Supabase Storage. Si la elimina o no la sube, el sistema genera automáticamente un avatar con sus iniciales. La app sube la foto directamente a la carpeta del usuario en Storage y el backend guarda solo su ruta en `avatar_url`. **(v4.9, DC-43)** Bucket privado `avatares`, ruta `{usuario_id}/avatar.{jpg|png|webp}`, máximo 2 MB; escribe solo el dueño; leen el dueño y los miembros activos de su hogar; la app la muestra con una URL firmada. *Ver también RN-IX-07.*  
 * **RN-I-03 · Aislamiento por hogar:** Un usuario solo puede leer y escribir datos de hogares donde tiene una membresía activa. El backend comprueba en cada llamada la membresía activa, el rol y el permiso que exige la acción; las políticas de seguridad por fila (RLS) de Supabase quedan como segunda defensa y se prueban en la fase de pruebas.
 
-## **II. Pertenencia y Gestión del Hogar**
+## **II. Pertenencia y gestión del hogar**
 
 * **RN-II-01 · Una membresía activa por usuario:** En el MVP un usuario pertenece como máximo a un hogar activo a la vez (índice único parcial).  
-* **RN-II-02 · Límites de membresía:** Un hogar tendrá como máximo **5 miembros activos**, incluyendo a **1 único administrador**.  
-* **RN-II-03 · Permisos generales del hogar:** Los 4 permisos viven en `hogares` y aplican por igual a todos los miembros (no hay permisos distintos por persona). Por defecto: *ver consumo actual*, *ver historial* y *recibir alertas* activados, y *modificar metas* desactivado. El administrador siempre conserva acceso total.  
-* **RN-II-04 · Salida y Expulsión:** Un miembro puede abandonar el hogar voluntariamente. El administrador tiene la potestad de expulsar a un miembro invitado. Si el administrador decide salir, primero transfiere el rol al miembro activo que designe, sin que este deba aceptarlo, y después sale (RN-X-07).  
+* **RN-II-02 · Límites de membresía:** Un hogar tendrá como máximo **5 miembros activos**, incluyendo a **1 único administrador**. *Ver también RN-X-05 y RN-X-06.*  
+* **RN-II-03 · Permisos generales del hogar:** Los 4 permisos viven en `hogares` y aplican por igual a todos los miembros (no hay permisos distintos por persona). Por defecto: *ver consumo actual*, *ver historial* y *recibir alertas* activados, y *modificar metas* desactivado. El administrador siempre conserva acceso total. *Ver también RN-XVII-01 a RN-XVII-05.*  
+* **RN-II-04 · Salida y Expulsión:** Un miembro puede abandonar el hogar voluntariamente. El administrador tiene la potestad de expulsar a un miembro invitado. Si el administrador decide salir, primero transfiere el rol al miembro activo que designe, sin que este deba aceptarlo, y después sale (RN-X-07). *Ver también RN-X-07.*  
 * **RN-II-05 · Catálogo de Vivienda:** El hogar debe clasificarse obligatoriamente en una de 5 opciones predefinidas: `apartamento`, `casa`, `apartaestudio`, `duplex` (se muestra "Dúplex") y `casa_campestre` (se muestra "Casa campestre").
 
-## **III. Espacios Físicos (Zonas) e Infraestructura**
+## **III. Espacios físicos (zonas) e infraestructura**
 
-* **RN-III-01 · Selección única y cerrada:** Las zonas de la vivienda se configuran exclusivamente durante el *onboarding*. No hay opciones para agregar, renombrar o eliminar zonas posteriormente en el MVP. El nombre de cada zona se asigna automáticamente según su tipo (por ejemplo, `cocina` se muestra como "Cocina"), es único dentro del hogar y no se edita.  
+* **RN-III-01 · Selección única y cerrada:** Las zonas de la vivienda se configuran exclusivamente durante el *onboarding*. No hay opciones para agregar, renombrar o eliminar zonas posteriormente en el MVP. El nombre de cada zona se asigna automáticamente según su tipo (por ejemplo, `cocina` se muestra como "Cocina"), es único dentro del hogar y no se edita. *Ver también RN-X-02 y RN-X-09.*  
 * **RN-III-02 · Catálogo de Zonas:** Restringido a 9 opciones fijas, agrupadas así: zonas **básicas** (`cocina`, `sala`, `dormitorio`, `bano`), **complementarias** (`oficina`, `lavanderia`) y **extras** (`terraza`, `garaje`, `cuarto_servicio`).  
-* **RN-III-03 · Transparencia de sensores:** Las fuentes de medición y sensores son entidades de uso interno para el backend. El usuario no registra, conecta ni gestiona medidores físicos o virtuales; solo puede consultarlos en la pantalla de solo lectura Fuentes de datos.
+* **RN-III-03 · Transparencia de sensores:** Las fuentes de medición y sensores son entidades de uso interno para el backend. El usuario no registra, conecta ni gestiona medidores físicos o virtuales; solo puede consultarlos en la pantalla de solo lectura Fuentes de datos. *Ver también RN-XVI-06.*
 
-## **IV. Motor de Simulación y Datos (Backfill)**
+## **IV. Motor de simulación y datos (backfill)**
 
-* **RN-IV-01 · Llenado inicial (Backfill):** Al completarse el *onboarding*, el sistema generará automáticamente 30 días de historial retroactivo (720 horas) utilizando los parámetros exactos de la personalidad (`perfiles_simulacion`) asignada al hogar, incluyendo su ruido y probabilidad de picos.  
-* **RN-IV-02 · Experiencia de Usuario:** Durante la generación del Backfill, el usuario verá una pantalla de carga para garantizar que los datos estén completos al acceder al Panel Principal.  
-* **RN-IV-03 · Consumo Horario:** Todo consumo almacenado representa el promedio de potencia (kW) medido a lo largo de 1 hora completa. No hay medición instantánea de segundos.  
+* **RN-IV-01 · Llenado inicial (Backfill):** Al completarse el *onboarding*, el sistema generará automáticamente 30 días de historial retroactivo (720 horas) utilizando los parámetros exactos de la personalidad (`perfiles_simulacion`) asignada al hogar, incluyendo su ruido y probabilidad de picos. *Ver también RN-X-03.*  
+* **RN-IV-02 · Experiencia de Usuario:** Durante la generación del Backfill, el usuario verá una pantalla de carga para garantizar que los datos estén completos al acceder al Panel Principal. *Ver también RN-X-03.*  
+* **RN-IV-03 · Consumo Horario:** Todo consumo almacenado representa el promedio de potencia (kW) medido a lo largo de 1 hora completa. No hay medición instantánea de segundos. *Ver también RN-XI-01.*  
 * **RN-IV-04 · Versión del modelo:** La versión del modelo de simulación es una constante en el código del backend (entra en el cálculo de la semilla); no se guarda en tablas.  
-* **RN-IV-05 · Generación hora a hora y recuperación:** El simulador agrega una lectura por sensor y hora. Si el servidor estuvo apagado, al arrancar genera las horas faltantes desde la última lectura hasta la última hora completa. La restricción única (`sensor_id`, `fecha_hora`) evita duplicados. **(v4.9, DC-34)** Como el servidor puede suspenderse, la recuperación también se ejecuta **antes de responder cualquier consulta de consumo del hogar** (Panel, Zonas, Historial, Fuentes de datos, Alertas), además de al arrancar y en la tarea programada mientras el servidor está activo.  
+* **RN-IV-05 · Generación hora a hora y recuperación:** El simulador agrega una lectura por sensor y hora. Si el servidor estuvo apagado, al arrancar genera las horas faltantes desde la última lectura hasta la última hora completa. La restricción única (`sensor_id`, `fecha_hora`) evita duplicados. **(v4.9, DC-34)** Como el servidor puede suspenderse, la recuperación también se ejecuta **antes de responder cualquier consulta de consumo del hogar** (Panel, Zonas, Historial, Fuentes de datos, Alertas), además de al arrancar y en la tarea programada mientras el servidor está activo. **(v4.10)** La recuperación también se ejecuta antes de responder la lista de Consejos.  
 * **RN-IV-06 · Regla de no alteración:** Bajo ninguna circunstancia el usuario puede ingresar lecturas manuales ni editar el historial de kWh.
 * **RN-IV-07 · Zonas simuladas:** el simulador genera lecturas solo para las zonas que el hogar eligió (un sensor por zona). Si la personalidad trae datos de una zona que el hogar no tiene, esos datos se ignoran: no se genera consumo para esa zona y su consumo no se reparte entre las demás. Por eso, un hogar con menos zonas que las que contempla su personalidad tiene un consumo total menor.
 
-## **V. Reglas Financieras y Metas**
+## **V. Reglas financieras y metas**
 
 * **RN-V-01 · Cálculo en COP:** El costo financiero se calcula multiplicando el consumo en kWh por el precio del operador configurado (`tarifas_hogar`).  
 * **RN-V-02 · Manejo del Cargo Fijo Mensual:** Si el usuario configura un cargo fijo, este valor **NO** se prorratea diariamente. Se suma intacto única y exclusivamente al costo total proyectado del mes.  
-* **RN-V-03 · Límite de metas:** Solo puede existir una meta activa por hogar en kWh/mes. El tipo de meta (ahorro, eficiencia, presupuesto) solo cambia los textos visuales de la app, pero no genera alertas automáticas.
+* **RN-V-03 · Límite de metas:** Solo puede existir una meta activa por hogar en kWh/mes. El tipo de meta (ahorro, eficiencia, presupuesto) solo cambia los textos visuales de la app, pero no genera alertas automáticas. *Ver también RN-XVI-04.*
 
-## **VI. Alertas y Consejos (Notificaciones In-App)**
+## **VI. Alertas y consejos (avisos dentro de la app)**
 
 * **RN-VI-01 · Aislamiento de entrega:** Las notificaciones (alertas y consejos) vivirán únicamente en la campana dentro de la aplicación móvil. No se integrarán notificaciones Push al dispositivo.  
-* **RN-VI-02 · Entrega condicionada:** Una alerta se entrega (`alertas_usuario`) solo a los miembros que tengan el permiso de recibir alertas activo **en el instante exacto en que se dispara el evento**. No tiene efecto retroactivo.  
+* **RN-VI-02 · Entrega condicionada:** Una alerta se entrega (`alertas_usuario`) solo a los miembros que tengan el permiso de recibir alertas activo **en el instante exacto en que se dispara el evento**. No tiene efecto retroactivo. *Ver también RN-XIV-06.*  
 * **RN-VI-03 · Categorías y consejos:** La campana tiene 3 categorías de alerta: `consumo`, `consejo` e `informacion`. La categoría `consejo` es solo el aviso de que existe una recomendación; el contenido y su seguimiento viven en `consejos` y `consejos_usuario`. Los consejos se muestran a todos los miembros activos del hogar y cada uno registra su propio estado.  
-* **RN-VI-04 · Interruptores personales:** `notif_consumo` y `notif_consejos` son individuales y solo controlan los avisos dentro de la campana de esa persona (no hay notificaciones externas). Se suman al permiso del hogar: el permiso decide si la alerta se entrega y el interruptor si la persona la ve.  
+* **RN-VI-04 · Interruptores personales:** `notif_consumo` y `notif_consejos` son individuales y solo controlan los avisos dentro de la campana de esa persona (no hay notificaciones externas). Se suman al permiso del hogar: el permiso decide si la alerta se entrega y el interruptor si la persona la ve. *Ver también RN-XVI-02.*  
 * **RN-VI-05 · Seguimiento independiente:** Marcar una alerta como "leída" o un consejo como "completado" es una acción individual que no afecta la bandeja de los demás familiares.
 
-## **VII. Preferencias del Usuario**
+## **VII. Preferencias del usuario**
 
-* **RN-VII-01 · Alcance:** El campo `base_comparacion` (meta vs. promedio) es estrictamente individual y no afecta lo que ven otros miembros del hogar. Su valor por defecto es `promedio`.
+* **RN-VII-01 · Alcance:** El campo `base_comparacion` (meta vs. promedio) es estrictamente individual y no afecta lo que ven otros miembros del hogar. Su valor por defecto es `promedio`. *Ver también RN-XVI-03.*
 
-## **VIII. IA y Machine Learning**
+## **VIII. IA y aprendizaje automático**
 
 * **RN-VIII-01 · Prohibición actual:** No se implementará IA ni Machine Learning predictivo para adaptar la entrega de alertas o consejos según el comportamiento del usuario en el MVP. Todo funcionará por reglas matemáticas y umbrales.
 
-## **IX. Registro, Acceso y Cuenta**
+## **IX. Registro, acceso y cuenta**
 
 * **RN-IX-01 · Datos de registro:** nombre completo, correo, celular (**opcional**, el diseño lo indica como tal), contraseña y repetir contraseña. Repetir contraseña es solo una validación de la pantalla y no se guarda. La ficha (`usuarios`) y `preferencias_usuario`, con valores por defecto, se crean en el primer acceso con sesión. Con la verificación de correo activa, ese acceso ocurre después de confirmar el correo; mientras tanto, el nombre y el teléfono se guardan en los metadatos del registro de Supabase Auth.  
 * **RN-IX-02 · Reglas de contraseña:** mínimo 8 caracteres, una mayúscula y un número. En el cambio de contraseña además debe ser distinta a la actual. La app valida estas reglas en el formulario. **(v4.9, DC-05)** Supabase Auth se configura con mínimo 8 caracteres y el requisito «letras y dígitos» (no tiene una opción idéntica a esta regla); la mayúscula y el número los valida la app en registro y restablecimiento, y el backend en el cambio de contraseña (`CONTRASENA_NO_CUMPLE_REGLAS`).  
-* **RN-IX-03 · Verificación de correo:** la gestión de la cuenta es por correo. En desarrollo se usa un solo proyecto de Supabase con "Confirm email" desactivado; antes de la entrega se activa con un SMTP propio (tarea de entrega). **(v4.9, DC-03, DC-04)** Proyecto `zentheris-dev` en us-east-1; SMTP Brevo (plan gratuito, 300 correos al día) para Supabase Auth y para las invitaciones del backend; sin SMTP en desarrollo local, el backend escribe el enlace de invitación en el log. Con la verificación activa, el registro muestra el aviso "Revisa tu correo".  
+* **RN-IX-03 · Verificación de correo:** la gestión de la cuenta es por correo. En desarrollo se usa un solo proyecto de Supabase con "Confirm email" desactivado; antes de la entrega se activa con un SMTP propio (tarea de entrega). **(v4.9, DC-03, DC-04)** Proyecto `zentheris-dev` en us-east-1; SMTP Brevo (plan gratuito, 300 correos al día) para Supabase Auth y para las invitaciones del backend; sin SMTP en desarrollo local, el backend escribe el enlace de invitación en el log. Con la verificación activa, el registro muestra el aviso "Revisa tu correo". **(v4.10)** Si alguien se registra con un correo que ya pertenece a una cuenta, no se crea una segunda cuenta y se muestra el mismo aviso «Revisa tu correo», sin revelar que el correo ya existía.  
 * **RN-IX-04 · Recuperación de contraseña:** desde "¿Olvidaste tu contraseña?" el usuario escribe su correo, recibe un enlace de Supabase y define una nueva contraseña que cumple las reglas.  
 * **RN-IX-05 · Cambio de contraseña:** exige ingresar primero la contraseña actual; los campos de la nueva contraseña solo se habilitan cuando la actual es correcta (verificación propia del backend, porque Supabase no la trae integrada).  
 * **RN-IX-06 · Cambio de correo:** el usuario escribe el nuevo correo y lo confirma; Supabase envía un enlace de confirmación y el correo cambia al confirmarse. El correo actual se muestra solo como lectura.  
@@ -96,19 +131,31 @@
 * **RN-IX-08 · Cerrar sesión:** el punto de acceso principal está en Configuración (sección Otros) y cierra la sesión en este dispositivo. Un usuario sin hogar no llega a Configuración, por eso hay un segundo punto de acceso: el enlace «Cerrar sesión» en las pantallas Onboarding e Invitación recibida (solo en esas dos). Ahí cierra la sesión **y cancela la creación del hogar**: no se guarda nada del hogar (hogar, zonas ni datos del paso 1 o 2; no hay borradores en el servidor) y al volver a iniciar sesión el onboarding empieza de cero (v4.6, D13). La ficha `usuarios` creada en el primer acceso (RN-IX-01) **sí persiste**; solo se cancela la creación del hogar (v4.8). Antes de cerrar la sesión ahí se muestra un diálogo de confirmación (catálogo `onboarding.cerrar_sesion_dialogo.*`, v4.9, DC-09). Editar perfil sigue sin «Cerrar sesión».  
 * **RN-IX-09 · Eliminar cuenta:** es irreversible y exige una confirmación. El administrador no puede eliminar su cuenta sin transferir antes el rol. Se eliminan los datos personales del usuario (`usuarios`, `preferencias_usuario`, su seguimiento en `alertas_usuario` y `consejos_usuario`, y su foto) y se cierra su membresía. Los datos del hogar (lecturas, zonas, tarifas, metas, alertas y consejos) se conservan para los demás miembros; si era el único miembro, se elimina también el hogar con sus datos.
 
-## **X. Onboarding, Hogar y Membresía**
+## **X. Onboarding, hogar y membresía**
 
 * **RN-X-01 · Punto de entrada:** tras iniciar sesión, un usuario sin hogar y con una invitación pendiente ve primero la pantalla Invitación recibida (aceptar o rechazar). Un usuario sin hogar y sin invitación pasa al onboarding.  
 * **RN-X-02 · Datos del onboarding:** nombre del hogar, tipo de vivienda (obligatorio, una de las 5 opciones) y selección de zonas del catálogo de 9, con estas restricciones según el tipo de vivienda: **apartaestudio** elige entre 3 y 5 zonas en total, solo entre las básicas, `oficina` y `lavanderia` (sin extras) y con al menos 3 básicas; **apartamento, casa, dúplex y casa campestre** deben incluir las 4 zonas básicas (`cocina`, `sala`, `dormitorio`, `bano`) y pueden agregar cualquier otra, sin límite superior. Estrato, ciudad, número de personas y demás datos del hogar son de la Fase 2.  
 * **RN-X-03 · Creación del hogar:** ocurre en una sola transacción: hogar, membresía de administrador, zonas, la única fuente principal del hogar, llamada "Fuente principal [nombre del hogar]", un sensor por zona vinculado a esa fuente, permisos por defecto y personalidad de simulación. La transacción incluye el backfill de 30 días (RN-IV-01): si cualquier paso falla no se crea nada, ni hogar ni lecturas, y la pantalla de carga muestra un error con la opción de reintentar. Mientras se ejecuta, la app muestra la pantalla de carga (RN-IV-02). **(v4.9, DC-33)** Se mantiene síncrono: en local, generar las 6.480 lecturas del peor caso (9 zonas) tomó 0,03 s y guardarlas en PostgreSQL 16 en un solo lote, 0,12–0,14 s. Las lecturas se insertan por lotes (nunca fila por fila). Solo si el p95 medido en el servidor de despliegue supera 10 s se pasa a una respuesta 202 con consulta de estado, sin columnas nuevas. Las restricciones de RN-X-02 se validan también en el backend dentro de esta transacción.  
-* **RN-X-04 · Asignación de la personalidad:** la personalidad se asigna de forma determinista según el tipo de vivienda y las zonas elegidas, no al azar. Se calcula al crear el hogar (RN-X-03) y no cambia después. Variables: **c** = cantidad de zonas elegidas entre `oficina`, `lavanderia`, `terraza` y `garaje`; **s** = 1 si el hogar tiene `cuarto_servicio`, 0 si no; **E** = cantidad de extras elegidas (`terraza`, `garaje`, `cuarto_servicio`); **OL** = tiene `oficina` o `lavanderia`. Para **apartaestudio**: 3 o 4 zonas → *Consumo compacto*; 5 zonas → *Consumo eficiente*. Para **apartamento, casa y dúplex**, se evalúa en este orden y gana la primera que se cumpla: (1) E ≥ 2 y OL → *Consumo amplio*; (2) c ≥ 2 o s = 1 → *Consumo familiar*; (3) c = 1 y s = 0 → *Consumo intermedio*; (4) c = 0 y s = 0 → *Consumo eficiente*. Para **casa campestre** se calcula como una casa y se sube un nivel (eficiente → intermedio, intermedio → familiar, familiar → amplio, amplio → amplio). El detalle, los ejemplos y la descripción de cada personalidad están en la tabla 12 (sección 3). Si la personalidad que corresponde no existe o está inactiva (`activo = false`), se usa *Consumo eficiente*. La personalidad es un dato interno del simulador: no se muestra en la app ni se expone en la API.  
-* **RN-X-05 · Invitaciones:** solo las envía el administrador, por correo, con un enlace único que vence a los 7 días (el estado `expirada` se calcula al consultar, cuando `expira_en` es anterior a la hora actual; no hay un proceso programado). Quien no tiene cuenta debe crearla antes de aceptar. No se puede invitar cuando miembros activos más invitaciones pendientes suman 5; el límite de 5 activos se valida también al aceptar. El backend genera el enlace, guarda solo el hash del token y envía el correo con el SMTP del proyecto; el enlace abre la app. No se puede invitar a un correo que ya tiene una invitación pendiente en el mismo hogar ni a un miembro activo del hogar; el administrador puede cancelar la invitación y volver a invitar. **(v4.9, DC-42)** Al invitar, el backend marca primero como `expirada` cualquier invitación pendiente ya vencida del mismo correo en ese hogar, dentro de la misma transacción. Si el correo pertenece a una persona con otro hogar activo, la invitación se envía igual y falla al aceptar (RN-II-01), para no revelar a quién pertenece cada cuenta.  
-* **RN-X-06 · Respuesta a una invitación:** al aceptar se crea la membresía con rol `miembro` y se genera una alerta de información "[Nombre] se unió al hogar". Al rechazar, la invitación queda `rechazada`. El administrador puede cancelar una invitación pendiente (`revocada`).  
+* **RN-X-04 · Asignación de la personalidad:** la personalidad de simulación se asigna de forma determinista según el tipo de vivienda y las zonas elegidas, no al azar. Se calcula al crear el hogar (RN-X-03) y no cambia después.  
+  * **Variables:** **c** = cantidad de zonas elegidas entre `oficina`, `lavanderia`, `terraza` y `garaje`; **s** = 1 si el hogar tiene `cuarto_servicio`, 0 si no; **E** = cantidad de extras elegidas (`terraza`, `garaje`, `cuarto_servicio`); **OL** = tiene `oficina` o `lavanderia`.  
+  * **Apartaestudio:** 3 o 4 zonas → *Consumo compacto*; 5 zonas → *Consumo eficiente*.  
+  * **Apartamento, casa y dúplex** (se evalúa en este orden y gana la primera que se cumpla): (1) E ≥ 2 y OL → *Consumo amplio*; (2) c ≥ 2 o s = 1 → *Consumo familiar*; (3) c = 1 y s = 0 → *Consumo intermedio*; (4) c = 0 y s = 0 → *Consumo eficiente*.  
+  * **Casa campestre:** se calcula como una casa y se sube un nivel (eficiente → intermedio, intermedio → familiar, familiar → amplio, amplio → amplio).  
+  * **Respaldo:** si la personalidad que corresponde no existe o está inactiva (`activo = false`), se usa *Consumo eficiente*.  
+  * **Visibilidad:** la personalidad es un dato interno del simulador: no se muestra en la app ni se expone en la API. El detalle, los ejemplos y la descripción de cada personalidad están en la tabla 12 (sección 3).  
+* **RN-X-05 · Invitaciones:** solo las envía el administrador, por correo, con un enlace único que vence a los 7 días. Quien no tiene cuenta debe crearla antes de aceptar.  
+  * **Envío:** el backend genera el enlace, guarda solo el hash del token y envía el correo con el SMTP del proyecto; el enlace abre la app. Si el correo de una invitación válida no se puede enviar, la invitación no se guarda y se muestra un error.  
+  * **Cupo de miembros:** no se puede invitar cuando miembros activos más invitaciones pendientes suman 5; el límite de 5 activos se valida también al aceptar.  
+  * **Repetidas:** no se puede invitar a un correo que ya tiene una invitación pendiente en el mismo hogar ni a un miembro activo del hogar; el administrador puede cancelar la invitación y volver a invitar.  
+  * **Límite diario (DC-72):** máximo **20 invitaciones creadas por hogar al día**, según el día calendario de America/Bogota, contando también las canceladas (cada una envió un correo). La invitación 21 responde `409 LIMITE_INVITACIONES_DIARIO` (texto `error.limite_invitaciones_diario`), no crea el registro y no envía correo.  
+  * **Vencimiento (DC-42):** el estado `expirada` se calcula al consultar, cuando `expira_en` es anterior a la hora actual; no hay un proceso programado. Al invitar, el backend marca primero como `expirada` cualquier invitación pendiente ya vencida del mismo correo en ese hogar, dentro de la misma transacción.  
+  * **Privacidad:** si el correo pertenece a una persona con otro hogar activo, la invitación se envía igual y falla al aceptar (RN-II-01), para no revelar a quién pertenece cada cuenta.  
+* **RN-X-06 · Respuesta a una invitación:** al aceptar se crea la membresía con rol `miembro` y se genera una alerta de información "[Nombre] se unió al hogar". Al rechazar, la invitación queda `rechazada`. El administrador puede cancelar una invitación pendiente (`revocada`). **(v4.10)** Solo se puede aceptar con una sesión cuyo correo sea el de la invitación; si no coincide, se rechaza (`CORREO_NO_COINCIDE`). La alerta «[Nombre] se unió al hogar» se entrega a los demás miembros, no a quien acaba de entrar.  
 * **RN-X-07 · Salida, expulsión y transferencia:** un miembro puede salir del hogar (`inactivo` y `fecha_salida`). El administrador puede expulsar a un miembro y transferir la administración a otro miembro activo, sin que este deba aceptar. El administrador no puede salir sin transferir antes el rol: son dos pasos separados con las pantallas existentes (transfiere desde el menú de acciones, pasa a ser miembro y sale con "Salir del hogar"). Si es el único miembro, no puede salir: elimina su cuenta y con ella el hogar (RN-IX-09). Todas estas acciones piden confirmación.  
 * **RN-X-08 · Quién gestiona:** invitar, expulsar, transferir, cancelar invitaciones y mover los permisos es exclusivo del administrador. Los demás miembros ven la lista de miembros y los permisos en solo lectura, no ven las invitaciones pendientes y tienen el botón "Salir del hogar".
 * **RN-X-09 · Filtros de la pantalla de onboarding:** la interfaz aplica en tiempo real las restricciones de RN-X-02: (a) el tipo de vivienda se elige primero y define las zonas disponibles; (b) con apartaestudio solo se muestran sala, cocina, dormitorio, baño, oficina y lavandería (sin extras), con un contador de 3 a 5 zonas: no se puede continuar con menos de 3 zonas básicas y al llegar a 5 se bloquean las demás; (c) con apartamento, casa, dúplex y casa campestre se muestran las 9 zonas y las 4 básicas aparecen marcadas y no se pueden desmarcar; (d) si el usuario cambia el tipo de vivienda con zonas ya elegidas, la selección se ajusta a lo permitido y se muestra un aviso; (e) cada bloqueo muestra un mensaje de ayuda que explica la razón. La validación del backend (RN-X-03) se mantiene: la interfaz no la sustituye.
 
-## **XI. Estados de Consumo y Referencias**
+## **XI. Estados de consumo y referencias**
 
 * **RN-XI-01 · Consumo actual:** es el de la última hora completa (kW promedio de esa hora, no una medición instantánea) y se actualiza una vez por hora.  
 * **RN-XI-02 · Estados:** hay tres, normal, elevado y crítico. Se calculan al consultar y no se guardan. Todos los textos usan "crítico" (no "sobreconsumo").  
@@ -120,22 +167,32 @@
 * **RN-XI-08 · Costo en COP:** solo se muestra si existe una tarifa vigente; los kWh se muestran siempre. Sin tarifa, las cards de costo piden configurarla.  
 * **RN-XI-09 · Mensajes de estado:** los textos cortos por estado (comparación con la hora anterior, "vas bien, sigue así", etc.) salen de un catálogo de textos. El backend entrega un código por estado y la app muestra el texto de su catálogo. Los títulos y mensajes de alertas y consejos los escribe el backend desde un archivo de configuración.
 
-## **XII. Panel Principal, Zonas y Zona Individual**
+## **XII. Panel principal, Zonas y Zona individual**
 
 * **RN-XII-01 · Saludo:** usa el primer nombre y cambia según la hora de Bogotá: "Buenos días" de 5:00 a 11:59, "Buenas tardes" de 12:00 a 18:59 y "Buenas noches" de 19:00 a 4:59.  
-* **RN-XII-02 · Campana:** abre Alertas y muestra un indicador mientras haya alertas sin leer. Solo se muestra a quien tiene el permiso de recibir alertas; con ese permiso apagado, el miembro no ve la campana ni las alertas nuevas.  
+* **RN-XII-02 · Campana:** abre Alertas y muestra un indicador mientras haya alertas sin leer. Solo se muestra a quien tiene el permiso de recibir alertas; con ese permiso apagado, el miembro no ve la campana ni las alertas nuevas. **(v4.10)** El administrador ve siempre la campana y la pantalla Alertas, aunque el permiso de recibir alertas del hogar esté apagado (RN-II-03).  
 * **RN-XII-03 · Nombres de zona:** se muestran Cocina, Sala, Dormitorio, Baño, Lavandería, Oficina, Terraza, Garaje y Cuarto de servicio, tomados del tipo. Las zonas se listan en orden alfabético por nombre en el Panel y en Zonas.  
 * **RN-XII-04 · Selector kW/COP:** cambia todas las cards de la pantalla; COP solo aparece si hay tarifa vigente.  
 * **RN-XII-05 · Zonas del Panel:** vista larga o compacta, con la participación de cada zona en la última hora completa y su estado.  
 * **RN-XII-06 · Zonas (general):** cada card muestra ícono, nombre, kW de la última hora completa y estado de participación, y abre la Zona individual.  
 * **RN-XII-07 · Zona individual:** tiene flecha atrás, nombre, un banner con el ícono de la zona (sin datos) y 3 cards: estado actual con gráfico (gauge o anillo y kW/COP), estado actual en texto y participación. No hay edición de la zona.
-* **RN-XII-08 · Formato numérico:** formato es-CO: coma decimal y punto de miles ("2,40 kW", "$14.400"); en cards y ejes los miles se abrevian con «k» minúscula ("$6,5k"); los porcentajes llevan espacio ("34 %"). Decimales por unidad: kW, 2 decimales; kWh, 1 decimal ("145,3 kWh"); COP, sin decimales. Es una convención de presentación y no altera cálculos. Los ejemplos de este documento con un decimal en kW son anteriores a esta convención y se leen con 2 decimales.
+* **RN-XII-08 · Formato numérico:** formato es-CO. Es una convención de presentación y no altera cálculos.  
+  * **Separadores y decimales:** coma decimal y punto de miles ("2,40 kW", "$14.400"). Decimales por unidad: kW, 2 decimales; kWh, 1 decimal ("145,3 kWh"); COP, sin decimales. Los ejemplos de este documento con un decimal en kW son anteriores a esta convención y se leen con 2 decimales.  
+  * **Porcentajes:** llevan espacio ("34 %").  
+  * **Miles «k» (DC-69):** en cards y ejes, el COP desde 1.000 se abrevia con «k» minúscula y 1 decimal que se omite cuando es cero, también desde un millón: 6.500 → «$6,5k», 6.000 → «$6k», 1.250.000 → «$1.250k»; por debajo de 1.000 no se abrevia.  
+  * **Negativos (DC-69):** con guion delante y redondeo de la mitad alejándose de cero, sin `toFixed`: −12,5 % → «-13 %».  
+  * **Ausencia de dato:** se muestra «—»; un consumo cero se muestra como cero.  
+  * **Tiempo relativo (DC-69, `relativeTime`, en America/Bogota):** menos de 1 min «Ahora»; menos de 60 min «Hace n min»; mismo día calendario «Hace n h»; día calendario anterior «Ayer»; de 2 a 6 días «Hace n días»; 7 días o más «dd/mm»; nunca usa «Hoy».  
+  * DC-69 se corrigió el 02/12/2026 para coincidir con el código.  
 
 ## **XIII. Historial**
 
 * **RN-XIII-01 · Periodos:** Día = hoy desde 00:00 hasta la última hora completa; Semana = de lunes hasta hoy; Mes = del día 1 hasta hoy. Cada comparación usa el mismo tramo del periodo anterior. Si no hay periodo anterior, se muestra "no hay datos". **(v4.9, DC-29)** Tramo anterior: ayer de 00:00 a la misma hora; la semana anterior del lunes al mismo día y hora; el mes anterior del día 1 al mismo día y hora (si el mes anterior es más corto, hasta su último día). Solo vale si tiene lecturas en todas sus horas; si no, "no hay datos". Variación: menor por debajo de −5 %, similar de −5 % a menos de +10 % (estado normal), mayor de +10 % a menos de +25 % (elevado) y muy mayor desde +25 % (crítico).  
 * **RN-XIII-02 · Navegación:** solo los botones Día, Semana y Mes, que cambian todas las cards. No hay flechas ni calendario en el MVP.  
-* **RN-XIII-03 · Pico:** es un valor (una hora en Día, un día en Semana y Mes) que supera el promedio histórico. La card muestra el último pico (el más reciente) y su estado mide cuánto lo supera. El gráfico marca el pico más alto del periodo, que puede ser otro, con un color propio, el rojo claro `chart/peak` (#F59099), y con la etiqueta «Pico», que no depende solo del color (v4.7, D17). **Regla de separación con el estado crítico:** (a) el pico no usa componentes de estado (píldora, ícono ni fondo de estado) ni muestra la palabra «Normal», «Elevado» o «Crítico»; (b) la etiqueta «Pico» es neutra (`text/primary`) con borde o relleno en rojo claro; (c) el rojo de estado (`status/error`, `chart/series4`) queda solo para estados (píldora, arco o anillo con la palabra y el ícono de estado) y nunca rellena una barra de serie ni una etiqueta de pico; (d) el pico se identifica por su posición y su etiqueta antes que por el color; (e) la card de Pico muestra el estado en texto, nunca con el color del pico. El color del pico solo ayuda a verlo; no cambia el estado. **(v4.9, DC-31)** Un valor es pico si supera su promedio histórico en al menos 10 % (en Día, el de esa hora; en Semana y Mes, el promedio diario de los 30 días previos). Su estado usa los umbrales del consumo actual (Día) o del día completo (Semana y Mes). Si ningún valor llega al 10 %, la card muestra «Sin picos en este periodo».
+* **RN-XIII-03 · Pico:** es un valor (una hora en Día, un día en Semana y Mes) que supera su promedio histórico.  
+  * **Cuándo es pico (DC-31):** si supera su promedio histórico en al menos 10 % (en Día, el de esa hora; en Semana y Mes, el promedio diario de los 30 días previos). Su estado usa los umbrales del consumo actual (Día) o del día completo (Semana y Mes).  
+  * **Card y gráfico:** la card muestra el último pico (el más reciente) y su estado mide cuánto supera el promedio. El gráfico marca el pico más alto del periodo, que puede ser otro, con un color propio, el rojo claro `chart/peak` (#F59099), y con la etiqueta «Pico», que no depende solo del color (D17). Si ningún valor llega al 10 %, la card muestra «Sin picos en este periodo».  
+  * **Separación con el estado crítico:** (a) el pico no usa componentes de estado (píldora, ícono ni fondo de estado) ni muestra la palabra «Normal», «Elevado» o «Crítico»; (b) la etiqueta «Pico» es neutra (`text/primary`) con borde o relleno en rojo claro; (c) el rojo de estado (`status/error`, `chart/series4`) queda solo para estados (píldora, arco o anillo con la palabra y el ícono de estado) y nunca rellena una barra de serie ni una etiqueta de pico; (d) el pico se identifica por su posición y su etiqueta antes que por el color; (e) la card de Pico muestra el estado en texto, nunca con el color del pico. El color del pico solo ayuda a verlo; no cambia el estado.  
 * **RN-XIII-04 · Gráfico de consumo:** barras, línea o anillo. El anillo (participación por zona) solo se ve con el filtro General y sus colores solo identifican cada zona. El filtro muestra General y las zonas del hogar. En el anillo, si el hogar tiene más de 4 zonas, se muestran las 4 de mayor participación y el resto se agrupa en «Otras zonas» (participación sumada del grupo); la lista junto al anillo muestra todas las zonas con su nombre y porcentaje.  
 * **RN-XIII-05 · Costo estimado:** muestra el costo del periodo y la proyección al cierre, sin barra de progreso. El cargo fijo mensual solo entra en la vista Mes. El costo de cada fecha usa la tarifa vigente en esa fecha. **(v4.9, DC-30)** Proyección en kWh = acumulado del periodo + promedio de cada hora que falta hoy + días completos restantes × promedio diario de los últimos 30 días. Proyección en COP = costo acumulado + (proyección − acumulado) × precio vigente hoy + cargo fijo (solo en la vista Mes). Con datos simulados, el error medio fue de 1,4 % el primer día del mes.  
 * **RN-XIII-06 · Unidades:** los totales de un periodo se expresan en kWh; el kW se usa para el consumo de una hora.  
@@ -146,10 +203,17 @@
 * **RN-XIV-01 · Filtros:** Todas, Consumos, Consejos e Información, que corresponden a las categorías `consumo`, `consejo` e `informacion`.  
 * **RN-XIV-02 · Indicador de cada alerta:** un punto relleno significa no leída y un círculo vacío significa leída. El color del punto es la severidad: rojo crítica, amarillo advertencia, verde informativa.  
 * **RN-XIV-03 · Lectura:** las alertas visibles se marcan como leídas (`leida_en`) cuando el usuario entra a la pantalla. Tocar una alerta no hace nada.  
-* **RN-XIV-04 · Orden y tiempo:** la más reciente primero, con tiempo relativo ("Hace 10 min", "Ayer").  
+* **RN-XIV-04 · Orden y tiempo:** la más reciente primero, con tiempo relativo ("Hace 10 min", "Ayer"). **(v4.10)** Los cortes exactos del tiempo relativo están en RN-XII-08 (d).  
 * **RN-XIV-05 · Ocultamiento:** 7 días después de `leida_en`, la alerta se oculta de la lista de esa persona. No se borra el registro. Las alertas no leídas nunca se ocultan.  
-* **RN-XIV-06 · Entrega:** solo a miembros que, al disparar el evento, tengan el permiso de recibir alertas y el interruptor personal correspondiente encendido (`notif_consumo` para las categorías consumo e información; `notif_consejos` para la categoría consejo).  
-* **RN-XIV-07 · Catálogo inicial de alertas:** (1) *Consumo elevado*, categoría consumo, severidad advertencia: una zona entra en estado elevado. (2) *Consumo crítico*, categoría consumo, severidad crítica: una zona entra en estado crítico. (3) *Cierre de mes*, categoría información: se genera al terminar el mes calendario, con severidad informativa si el mes quedó dentro de la referencia y advertencia si la superó. La referencia es la del hogar (meta activa del hogar o promedio histórico), no la preferencia individual de cada miembro, porque la alerta es única por hogar (v4.8). (4) *Nuevo miembro*, categoría información, informativa: "[Nombre] se unió al hogar". (5) *Nuevo consejo*, categoría consejo, informativa: avisa que hay una recomendación nueva. Este catálogo es solo la base inicial: se pueden modificar y agregar reglas sin cambiar tablas (cada regla se identifica por `regla_origen`). **(v4.9, DC-32, DC-35)** Las alertas de consumo se evalúan solo sobre horas generadas en vivo, nunca sobre el backfill; «entra en estado» significa que la hora recién generada de la zona queda en elevado o crítico (RN-XI-06). El cierre de mes se evalúa en la primera generación posterior a las 00:00 del día 1, solo para meses que terminan después de la creación del hogar; sin meta activa el último día del mes, la referencia es el promedio diario de los días completos anteriores al mes (máximo 90) × los días del mes.  
+* **RN-XIV-06 · Entrega:** solo a miembros que, al disparar el evento, tengan el permiso de recibir alertas y el interruptor personal correspondiente encendido (`notif_consumo` para las categorías consumo e información; `notif_consejos` para la categoría consejo). **(v4.10)** El administrador recibe las alertas aunque el permiso de recibir alertas del hogar esté apagado (RN-II-03); los interruptores personales se le aplican igual que a los demás.  
+* **RN-XIV-07 · Catálogo inicial de alertas:** es solo la base inicial: se pueden modificar y agregar reglas sin cambiar tablas (cada regla se identifica por `regla_origen`).  
+  * **(1) Consumo elevado:** categoría consumo, severidad advertencia: una zona entra en estado elevado.  
+  * **(2) Consumo crítico:** categoría consumo, severidad crítica: una zona entra en estado crítico.  
+  * **Cuándo se evalúan las alertas de consumo (DC-35):** solo sobre horas generadas en vivo, nunca sobre el backfill; «entra en estado» significa que la hora recién generada de la zona queda en elevado o crítico (RN-XI-06).  
+  * **(3) Cierre de mes:** categoría información, con severidad informativa si el mes quedó dentro de la referencia y advertencia si la superó. La referencia es la del hogar (meta activa del hogar o promedio histórico), no la preferencia individual de cada miembro, porque la alerta es única por hogar.  
+  * **Cuándo y con qué referencia se cierra el mes (DC-32):** se evalúa en la primera generación posterior a las 00:00 del día 1, solo para meses que terminan después de la creación del hogar. Sin meta activa el último día del mes, la referencia es el promedio diario de los días completos anteriores al mes (máximo 90) × los días del mes. Si no hay meta activa el último día del mes ni días completos anteriores al mes, no se crea la alerta de cierre de ese mes.  
+  * **(4) Nuevo miembro:** categoría información, informativa: "[Nombre] se unió al hogar".  
+  * **(5) Nuevo consejo:** categoría consejo, informativa: avisa que hay una recomendación nueva.  
 * **RN-XIV-08 · Sin duplicados:** `clave_evento` combina regla, zona (o hogar) y fecha; una misma regla no se repite en la misma zona más de una vez al día: si la zona cambia de estado varias veces en el mismo día, solo se genera una alerta para esa regla y zona. Una alerta de estado elevado y otra de estado crítico son reglas distintas. **(v4.9, DC-25)** Formato: `<regla_origen>:<zona_id>:<AAAA-MM-DD>` (consumo), `<regla_origen>:<hogar_id>:<AAAA-MM>` (cierre de mes), `nuevo_miembro:<membresia_id>` y `nuevo_consejo:<consejo_id>`. Valores de `regla_origen` en alertas: `consumo_elevado`, `consumo_critico`, `cierre_mes_dentro`, `cierre_mes_encima`, `nuevo_miembro`, `nuevo_consejo_zona`, `nuevo_consejo_general`.  
 * **RN-XIV-09 · Sin alertas:** la pantalla muestra un estado vacío.
 
@@ -169,12 +233,16 @@
 * **RN-XVI-01 · Estructura de la pantalla:** Cuenta (Editar perfil, Cambiar contraseña, Correo electrónico); Notificaciones (Alertas y Consejos); Energía y consumo (Meta de consumo, Establecer meta, Configurar tarifa, Fuentes de datos); Familia y acceso (Administrar miembros); Hogar y transición energética (Fase 2, "Próximamente"); Otros (Cerrar sesión); Zona de riesgo (Eliminar cuenta).  
 * **RN-XVI-02 · Notificaciones:** el interruptor Alertas controla `notif_consumo` (alertas de consumo e información) y el de Consejos controla `notif_consejos`. El texto de Consejos es "Recibe recomendaciones de ahorro".  
 * **RN-XVI-03 · Interruptor Meta de consumo:** es `base_comparacion` del usuario: encendido compara contra la meta y apagado contra el promedio histórico. No cambia la meta del hogar.  
-* **RN-XVI-04 · Establecer meta:** la unidad es siempre kWh; la meta mensual debe ser mayor que 0; el promedio diario mostrado es la meta ÷ días del mes; se elige un tipo (ahorro, eficiencia, presupuesto) que solo cambia textos, incluido el cuerpo de la card «Acumulado de hoy» (v4.9, DC-10). Guardar una meta nueva deja la anterior en estado inactiva y cierra su `fecha_fin` con la `fecha_inicio` de la nueva (se conserva y no se muestra). Pueden modificarla el administrador y los miembros con `permiso_modificar_metas`; los demás la ven en solo lectura. Se muestra como referencia el consumo promedio de los últimos 30 días.  
-* **RN-XVI-05 · Configurar tarifa:** operador (opcional, lista desplegable con la lista aprobada el 02/11/2026: Afinia, Air-e, CHEC, Celsia, Enel Colombia, EPM, ESSA y Otro operador, que vive en la app como archivo fijo; el texto elegido se guarda en `operador`), valor por kWh (obligatorio), vigente desde (mes y año, se guarda el día 1) y cargo fijo mensual (opcional: si se ingresa se suma al costo proyectado del mes, si no, no). Guardar crea una tarifa nueva y cierra la anterior con `vigente_hasta` igual al nuevo `vigente_desde` (fin excluido); el nuevo `vigente_desde` debe ser posterior al de la tarifa vigente. Solo el administrador la edita; los demás la ven en solo lectura. Guardar la tarifa no depende de los datos del hogar. La pantalla advierte que la estimación puede no incluir subsidios, contribuciones u otros cobros.  
-* **RN-XVI-06 · Fuentes de datos:** pantalla de solo lectura, visible para todos los miembros; sin el permiso de ver consumo actual muestra nombres y estados, pero no los valores en kW (RN-XVII-01). Muestra la fuente principal y un sensor por zona con el consumo de la última hora completa (kW) y su estado: Activo, Pausado o Sin datos. Sin datos significa que al sensor no le llegó la lectura de la última hora completa; no es una columna guardada. La fuente principal muestra la suma de sus sensores. Los nombres son "Sensor [zona]" y "Fuente principal [nombre del hogar]".  
+* **RN-XVI-04 · Establecer meta:** la unidad es siempre kWh; la meta mensual debe ser mayor que 0; el promedio diario mostrado es la meta ÷ días del mes; se elige un tipo (ahorro, eficiencia, presupuesto) que solo cambia textos, incluido el cuerpo de la card «Acumulado de hoy» (v4.9, DC-10). Guardar una meta nueva deja la anterior en estado inactiva y cierra su `fecha_fin` con la `fecha_inicio` de la nueva (se conserva y no se muestra). Pueden modificarla el administrador y los miembros con `permiso_modificar_metas`; los demás la ven en solo lectura. Se muestra como referencia el consumo promedio de los últimos 30 días. **(v4.10)** La referencia que se muestra es el consumo **diario** promedio de los últimos 30 días. **(DC-71)** Si la meta nueva se guarda el mismo día en que empezó la anterior, la anterior pasa a `inactiva` con `fecha_fin` vacía (la tabla exige `fecha_fin > fecha_inicio`) y ese día rige la meta más reciente.  
+* **RN-XVI-05 · Configurar tarifa:** solo el administrador la edita; los demás la ven en solo lectura. Guardar la tarifa no depende de los datos del hogar.  
+  * **Campos:** operador (opcional, lista desplegable con la lista aprobada el 02/11/2026: Afinia, Air-e, CHEC, Celsia, Enel Colombia, EPM, ESSA y Otro operador, que vive en la app como archivo fijo; el texto elegido se guarda en `operador`); valor por kWh (obligatorio); vigente desde (mes y año, se guarda el día 1); cargo fijo mensual (opcional: si se ingresa se suma al costo proyectado del mes, si no, no). El valor por kWh y el cargo fijo deben ser mayores o iguales a 0.  
+  * **Mes de inicio (DC-73):** el nuevo `vigente_desde` debe ser posterior al de la tarifa vigente (si no, `422 VIGENCIA_NO_POSTERIOR`, con la fecha de la vigente) y no puede estar en un mes posterior al mes actual de Bogotá (`422 VALIDACION`, texto `error.campo.vigencia_futura`). El mes actual sí se acepta, y sin tarifa previa se acepta cualquier mes no futuro.  
+  * **Al guardar:** se crea una tarifa nueva y se cierra la anterior con `vigente_hasta` igual al nuevo `vigente_desde` (fin excluido).  
+  * **Aviso:** la pantalla advierte que la estimación puede no incluir subsidios, contribuciones u otros cobros.  
+* **RN-XVI-06 · Fuentes de datos:** pantalla de solo lectura, visible para todos los miembros; sin el permiso de ver consumo actual muestra nombres y estados, pero no los valores en kW (RN-XVII-01). Muestra la fuente principal y un sensor por zona con el consumo de la última hora completa (kW) y su estado: Activo, Pausado o Sin datos. Sin datos significa que al sensor no le llegó la lectura de la última hora completa; no es una columna guardada. La fuente principal muestra la suma de sus sensores. Los nombres son "Sensor [zona]" y "Fuente principal [nombre del hogar]". **(v4.10)** La fuente principal suma solo sus sensores activos y no muestra valor si a alguno de ellos le falta la lectura de la última hora completa. Si un sensor está pausado, se muestra «Pausado» aunque le falte la lectura.  
 * **RN-XVI-07 · Miembros del hogar:** muestra el conteo de miembros activos, la lista (nombre, rol, estado), las invitaciones pendientes aparte (solo para el administrador), la sección "Permisos de los miembros" con los 4 permisos y el botón "Invitar miembro". Solo el administrador mueve los permisos y usa el menú de acciones de cada miembro (expulsar, transferir administración, cancelar invitación).
 
-## **XVII. Permisos y Visibilidad**
+## **XVII. Permisos y visibilidad**
 
 * **RN-XVII-01 · Ver consumo actual:** controla el Panel principal, Zonas, Zona individual y los valores en kW de Fuentes de datos.  
 * **RN-XVII-02 · Ver historial completo:** controla la pestaña Historial.  
@@ -182,7 +250,7 @@
 * **RN-XVII-04 · Modificar metas:** controla la edición de la meta (regla XVI).  
 * **RN-XVII-05 · Sin permiso:** se bloquean solo las cards de datos, que se reemplazan por un mensaje de falta de permiso; el encabezado de la pantalla y el saludo siguen disponibles. La campana de alertas se muestra según el permiso de recibir alertas (regla XII). El administrador conserva siempre el acceso total.
 
-## **XVIII. Datos del Hogar y Transición Energética (Fase 2)**
+## **XVIII. Datos del hogar y transición energética (Fase 2)**
 
 * **RN-XVIII-01 · Alcance:** la pantalla Datos y transición, con Información del hogar y Perfil de transición, y la función Mi huella de carbono son de la Fase 2. En el MVP aparecen como "Próximamente" y esos campos quedan vacíos (salvo el tipo de vivienda, que se pide en el onboarding). Ratificado en la v4.9 (DC-01): la transición energética no entra en el MVP.  
 * **RN-XVIII-02 · Información del hogar:** estrato (opciones de 1 a 6), tipo de vivienda (5 opciones), ciudad o municipio, número de personas (mínimo 1) y si trabajan o estudian desde casa. En la pantalla son obligatorios los cuatro primeros; en la base de datos son opcionales.  
@@ -190,13 +258,13 @@
 * **RN-XVIII-04 · Quién edita:** solo el administrador; los demás miembros lo ven en solo lectura.  
 * **RN-XVIII-05 · Texto:** las descripciones hablan de "recomendaciones sobre energías renovables", no de personalización por IA.
 
-## **XIX. Seguridad, Retención y Migraciones**
+## **XIX. Seguridad, retención y migraciones**
 
 * **RN-XIX-01 · Retención:** las lecturas, alertas y consejos se conservan; ocultar una alerta o un consejo es solo de visualización por persona.  
 * **RN-XIX-02 · Migraciones:** los cambios de esquema se aplican como migraciones numeradas en el repositorio.  
 * **RN-XIX-03 · Roles técnicos:** el administrador técnico (gestión de usuarios, tarifas por defecto, métricas) no se modela en el MVP.
 
-# **2. Fase 2: Futuras Posibles Implementaciones**
+# **2. Fase 2: posibles implementaciones futuras**
 
 * **Adaptación para MiPyMEs:** Creación de versiones adaptadas para pequeñas y medianas empresas.  
 * **Transición a energías renovables:** Integración de la información de la tabla `perfil_transicion` para recomendaciones sobre paneles solares, baterías de segunda vida y almacenamiento.  
@@ -211,7 +279,7 @@
 * **Consejos accionables:** que un consejo lleve a la zona u otra pantalla relacionada.
 * **Memoria e intensidad del ruido por zona:** permitir que `ruido_config` tenga valores propios de memoria (φ) e intensidad (σ) para cada zona, con un bloque `default` para las zonas sin valores propios (ver el ejemplo en la sección 5). En el MVP los dos valores son iguales para todas las zonas de la personalidad.
 
-# **3. Diccionario de Datos (18 Tablas)**
+# **3. Diccionario de datos (18 tablas)**
 
 A continuación, el detalle de las 18 tablas definidas (creadas en Supabase el 08/11/2026), sus campos, tipos de datos, objetivos y relaciones. Convención: todas las tablas propias (todas menos `auth.users`) incluyen además `created_at` y `updated_at` (TIMESTAMPTZ); no se repiten en cada tabla. Las validaciones de los mockups no requirieron campos ni tablas adicionales a los indicados.
 
@@ -514,7 +582,7 @@ Restricción: al guardar una tarifa nueva, la anterior se cierra con `vigente_ha
 | `fecha_inicio` | DATE | Not Null | Desde cuándo rige la meta |
 | `fecha_fin` | DATE | Nullable | Fin de la meta (excluido); nulo = meta vigente |
 
-Restricción: índice único parcial que permite una sola meta activa por hogar. Al guardar una meta nueva, la anterior pasa a `inactiva` (se conserva) y su `fecha_fin` es la `fecha_inicio` de la nueva (intervalo [inicio, fin), con el fin excluido).
+Restricción: índice único parcial que permite una sola meta activa por hogar. Al guardar una meta nueva, la anterior pasa a `inactiva` (se conserva) y su `fecha_fin` es la `fecha_inicio` de la nueva (intervalo [inicio, fin), con el fin excluido). **(v4.10, DC-71)** Excepción: si la nueva se guarda el mismo día en que empezó la anterior, la anterior pasa a `inactiva` con `fecha_fin` nula, para respetar `fecha_fin > fecha_inicio`; ese día rige la meta más reciente (se desempata por `created_at`).
 
 ## **Módulo F: Avisos y Sugerencias**
 
@@ -611,7 +679,7 @@ Cierra D-SQL-1 a D-SQL-5 (registro DC-36 a DC-45). No agrega columnas.
 La especificación completa para crear el proyecto está en `02_base-de-datos/especificacion-supabase-v1.md`.
 
 
-# **4. Ejemplo Práctico: El Recorrido de Andrés**
+# **4. Ejemplo práctico: el recorrido de Andrés**
 
 Todo inicia cuando **Andrés** descarga Zentheris. Él se registra, y su correo y contraseña se guardan en la caja fuerte externa de auth.users. Al instante, el sistema crea su ficha personal en usuarios (donde él decide subir una foto que se guarda en Supabase Storage, y la URL va al campo avatar_url). También se crea su configuración por defecto en preferencias_usuario (notificaciones activas).
 
@@ -623,7 +691,7 @@ Más adelante, Andrés pone el precio de su recibo en `tarifas_hogar` y un lími
 
 A partir de ahí, el simulador inyecta lecturas cada hora. Si el motor de reglas detecta que la cocina consumió el doble, crea un evento en `alertas` ("Consumo crítico en la cocina") y una sugerencia en consejos. Ambos reciben el aviso, pero la tabla alertas_usuario registra individualmente quién ya la leyó: si la esposa la lee en su celular, a Andrés le sigue apareciendo pendiente hasta que él mismo la revise.
 
-# **5. Modelo Matemático de Simulación de Consumo**
+# **5. Modelo matemático de simulación de consumo**
 
 ### **Estado del modelo**
 
@@ -683,10 +751,10 @@ Por esta propiedad, la suma de las 24 horas regulares de cada zona es exactament
 
 Los parámetros están en `picos_config`. En cada hora y zona:
 
-* 1. Se sortea si ocurre un evento según la probabilidad de pico.  
-* 2. Si ocurre, se sortean la potencia P (en W), la duración D (en minutos) y el minuto de inicio dentro de rangos definidos en la personalidad.  
-* 3. La energía total del evento E es: P × (D/60) × (fracción de uso) / 1000.  
-* 4. La energía se reparte entre las horas que el evento cubre, en proporción a los minutos de solapamiento. Así, un evento que cruza el cambio de hora aporta energía a ambas horas. Si la parte restante cae fuera del rango generado (después de la última hora del backfill), esa parte se descarta; en la generación hora a hora, el sobrante se suma a la lectura de la hora siguiente cuando esta se genera.
+1. Se sortea si ocurre un evento según la probabilidad de pico.  
+2. Si ocurre, se sortean la potencia P (en W), la duración D (en minutos) y el minuto de inicio dentro de rangos definidos en la personalidad.  
+3. La energía total del evento E es: P × (D/60) × (fracción de uso) / 1000.  
+4. La energía se reparte entre las horas que el evento cubre, en proporción a los minutos de solapamiento. Así, un evento que cruza el cambio de hora aporta energía a ambas horas. Si la parte restante cae fuera del rango generado (después de la última hora del backfill), esa parte se descarta; en la generación hora a hora, el sobrante se suma a la lectura de la hora siguiente cuando esta se genera.
 
 #### **Valor registrado**
 
@@ -780,16 +848,16 @@ Esta opción da más realismo por zona, pero aumenta el trabajo de calibración 
 
 #### **Condiciones de validez**
 
-* 1. Todo valor de consumo debe ser mayor o igual a 0.  
-* 2. Los 24 valores de los pesos por hora (Q) deben sumar 1 para cada zona y día.  
-* 3. La suma regular de un día debe ser igual a T.  
-* 4. Todo pico debe corresponder a un evento sorteado.  
-* 5. Con la misma semilla, el resultado debe ser idéntico.  
-* 6. El promedio mensual de un hogar que tiene todas las zonas que contempla su personalidad debe quedar cerca del objetivo de esa personalidad. Si el hogar tiene menos zonas, su promedio es menor por diseño (no se reparte el consumo faltante). Los objetivos deben respetar el orden compacto < eficiente < intermedio < familiar < amplio. Como referencia, el consumo mensual medio por usuario urbano en Bogotá fue de 132,14 kWh en estrato 3 y 135,69 kWh en estrato 4 durante 2024.
+1. Todo valor de consumo debe ser mayor o igual a 0.  
+2. Los 24 valores de los pesos por hora (Q) deben sumar 1 para cada zona y día.  
+3. La suma regular de un día debe ser igual a T.  
+4. Todo pico debe corresponder a un evento sorteado.  
+5. Con la misma semilla, el resultado debe ser idéntico.  
+6. El promedio mensual de un hogar que tiene todas las zonas que contempla su personalidad debe quedar cerca del objetivo de esa personalidad. Si el hogar tiene menos zonas, su promedio es menor por diseño (no se reparte el consumo faltante). Los objetivos deben respetar el orden compacto < eficiente < intermedio < familiar < amplio. Como referencia, el consumo mensual medio por usuario urbano en Bogotá fue de 132,14 kWh en estrato 3 y 135,69 kWh en estrato 4 durante 2024.
 
-# **6. Pantallas de la App (validadas con mockups)**
+# **6. Pantallas de la app (validadas con mockups)**
 
-Cada pantalla indica sus elementos, qué contienen, a qué responden y un ejemplo breve. Los ejemplos son ilustrativos. Los cambios que cada pantalla necesita frente al mockup están en la sección 7.
+Cada pantalla indica sus elementos, qué contienen, a qué responden y un ejemplo breve. Los ejemplos son ilustrativos. Las pantallas complementarias y los estados de cada pantalla (sin permiso, sin datos, solo lectura…) están en la sección 7, que continúa esta sección.
 
 ## **6.1 Inicio neutral**
 
@@ -999,24 +1067,31 @@ Datos del hogar para recomendaciones de energías renovables.
 | Perfil de transición | Área del techo, factura promedio, vehículo eléctrico y presupuesto | Se guarda en `perfil_transicion` | 40 m² · 180.000 COP · No · 5.000.000 COP |
 | Botón Guardar información | Un solo botón para ambas secciones | Guarda ambas secciones; el perfil solo si se llenó algo | — |
 
-# **7. Pantallas: Trabajo Pendiente de Diseño**
+## **6.19 Gráficos de las pantallas (v4.10, DC-63)**
 
-Se separa en tres tipos según el esfuerzo.
+Gráficos obligatorios del MVP y cómo se construyen. El gráfico de área no es obligatorio.
 
-**Estado (v4.9):** las pantallas de 7.1 y 7.3 (y las de 7.2, sección retirada el 18/11/2026) existen en la copia de trabajo de Figma (flujos Administrador y Miembro, pantallas v4.5), aprobadas en general por Nicolás el 02/11/2026; el 03/11/2026 se alinearon con el catálogo de textos (DC-19 a DC-23). Las tablas siguientes se conservan como especificación de lo que cada pantalla debe cumplir. Falta la prueba en Android e iOS.
+| Gráfico | Dónde se usa | Construcción |
+| :---- | :---- | :---- |
+| Gauge de consumo (`ConsumptionGauge`) | Card de consumo actual del Panel y de la Zona individual | A mano con `react-native-svg`, sobre un arco base compartido con el anillo de consumo |
+| Anillo de consumo de un valor (`ConsumptionRing`) | Alternativa al gauge en las mismas cards | A mano con `react-native-svg`, mismo arco base |
+| Anillo de zonas | Historial, filtro General (RN-XIII-04) | `react-native-gifted-charts` |
+| Barras con pico | Historial (RN-XIII-03) | `react-native-gifted-charts` |
+| Línea con pico (`LineChart`) | Historial (RN-XIII-03) | `react-native-gifted-charts` |
+| Barra de progreso | Card de acumulado de hoy del Panel | Vistas simples, sin librería de gráficos |
 
-**Definiciones de diseño de la v4.4.** Son tres, marcadas con (v4.4) en las tablas. No agregan pantallas, no eliminan ninguna y no cambian la navegación ni los mockups validados; definen estados de pantallas que ya estaban pendientes de diseño:
+**Relleno del arco** del gauge y del anillo de consumo: `min(potencia_kw ÷ (referencia_kw × 1,6), 1)`. **Orden de respaldo** si una librería no sirve para un gráfico: (1) `react-native-gifted-charts`, (2) Victory Native, (3) gráfico propio con `react-native-svg`; se cambia solo el gráfico que lo necesite. Las librerías se instalan y configuran primero en el esqueleto y se aplican después a cada pantalla, una por una, con aprobación visual.
 
-1. **Carga del backfill (7.1):** estado de error con botón Reintentar si la creación del hogar falla (RN-X-03).
-2. **Fuentes de datos (7.3):** estado sin permiso que reusa el de Panel y Zonas; se ven nombres y estados, sin valores en kW (RN-XVI-06).
-3. **Miembros del hogar (7.3):** la variante de solo lectura no muestra el bloque de invitaciones pendientes (RN-X-08).
+# **7. Pantallas complementarias y estados de las pantallas**
 
-## **7.1 Pantallas que aún no existen y hay que crear**
+Continuación de la sección 6. La sección 7.1 describe las pantallas, hojas y diálogos que completan los flujos de los mockups validados; la 7.3, los estados visuales que cada pantalla debe tener según los datos y los permisos. Todas existen en la copia de trabajo de Figma (flujos Administrador y Miembro), aprobadas por Nicolás el 02/11/2026 y alineadas con el catálogo de textos el 03/11/2026. La sección 7.2 se retiró el 18/11/2026; los números 7.1 y 7.3 se conservan porque el contrato de la API, el código y la guía 2 los citan. La verificación en dispositivo sigue pendiente.
 
-| # | Pantalla | Qué debe contener | Se necesita para |
+## **7.1 Pantallas complementarias**
+
+| # | Pantalla | Qué contiene | Para qué sirve |
 | :---- | :---- | :---- | :---- |
 | 1 | Onboarding | Paso 1: nombre del hogar y tipo de vivienda (5 opciones). Paso 2: selección de zonas del catálogo de 9, con los filtros por tipo de vivienda de RN-X-09 (zonas disponibles, contador 3 a 5 en apartaestudio, 4 básicas marcadas y bloqueadas en las demás viviendas, mensajes de ayuda). | Crear el hogar (reglas X). Incluye el enlace «Cerrar sesión» (RN-IX-08) |
-| 2 | Carga del backfill | Mensaje "Preparando y analizando tu hogar..." mientras se generan los 30 días. (v4.4) Estado de error con botón Reintentar si la creación falla; no queda nada creado. | Entrar al Panel con datos completos (reglas IV y X) |
+| 2 | Carga del backfill | Mensaje "Preparando y analizando tu hogar..." mientras se generan los 30 días. Estado de error con botón Reintentar si la creación falla; no queda nada creado. | Entrar al Panel con datos completos (reglas IV y X) |
 | 3 | Recuperar contraseña | Campo de correo y botón para enviar el enlace. | Enlace "¿Olvidaste tu contraseña?" (regla IX) |
 | 4 | Restablecer contraseña | Nueva contraseña y confirmar, con los requisitos. | Completar la recuperación (regla IX) |
 | 5 | Revisa tu correo | Aviso de que se envió un enlace, con opción de reenviar. | Registro con verificación y cambio de correo (regla IX) |
@@ -1027,20 +1102,20 @@ Se separa en tres tipos según el esfuerzo.
 | 10 | Menú de acciones del miembro | Opciones expulsar, transferir y cancelar invitación según el caso. | Gestión del administrador (regla X) |
 | 11 | Selectores de operador y de mes/año | Lista de operadores y selector de mes y año. | Configurar tarifa (regla XVI) |
 
-## **7.3 Pantallas que solo necesitan un estado visual distinto**
+## **7.3 Estados de las pantallas**
 
-No cambian la disposición; requieren una variante.
+No cambian la disposición de la pantalla; son variantes que aparecen según los datos o los permisos.
 
 | Pantalla | Estado | Cuándo aparece |
 | :---- | :---- | :---- |
 | Configurar tarifa | Solo lectura | Para miembros que no son administrador |
 | Establecer meta | Solo lectura | Para quien no tiene `permiso_modificar_metas` |
-| Miembros del hogar | Solo lectura, sin el bloque de invitaciones pendientes (v4.4), y botón Salir del hogar | Para miembros que no son administrador |
+| Miembros del hogar | Solo lectura, sin el bloque de invitaciones pendientes, y botón Salir del hogar | Para miembros que no son administrador |
 | Datos y transición | Solo lectura | Para miembros que no son administrador (Fase 2) |
 | Editar perfil | Modo edición en la misma pantalla | Al pulsar Editar información |
 | Alertas | Estado vacío | Cuando no hay alertas |
 | Panel, Zonas y Zona individual | Sin permiso (cards de datos con mensaje; saludo visible) | Cuando el miembro no tiene "ver consumo actual" |
-| Fuentes de datos | Sin permiso (v4.4): reusa el estado de Panel y Zonas; nombres y estados visibles, sin valores en kW | Cuando el miembro no tiene "ver consumo actual" |
+| Fuentes de datos | Sin permiso: reusa el estado de Panel y Zonas; nombres y estados visibles, sin valores en kW | Cuando el miembro no tiene "ver consumo actual" |
 | Historial | Sin permiso (cards de datos con mensaje; selector y encabezado visibles) | Cuando el miembro no tiene "ver historial completo" |
 | Panel, Historial, Zonas y Fuentes de datos | Sin datos | Cuando falta la lectura de la última hora |
 | Cards de costo (Panel e Historial) | Sin tarifa | Aparece "Configura tu tarifa" y se oculta el selector COP |
@@ -1050,7 +1125,7 @@ No cambian la disposición; requieren una variante.
 | Cards de estado | Sin referencia suficiente | Solo como respaldo si no hay promedio ni meta |
 | Consejos | Prioridad Baja y completados opacos | Etiqueta Baja y consejos completados aún visibles |
 
-# **8. Parámetros de Calibración y Configuración**
+# **8. Parámetros de calibración y configuración**
 
 Son valores, no estructura: se fijan en un archivo de configuración del backend y se ajustan con los datos del simulador. No alteran tablas.
 
@@ -1108,39 +1183,11 @@ El orden compacto < eficiente < intermedio < familiar < amplio se cumple en los 
 
 **Estado de verificación.** Validado en simulación (100 semillas, 59 pruebas de software) y en PostgreSQL local (16 de 16 comprobaciones, 29/10/2026). No está probado en Supabase ni en el módulo real del backend. Los umbrales de estado (RN-XI-02, RN-XI-07) no forman parte de esta aprobación; se calibraron aparte en la v4.9 (sección 8). **Verificación repetida el 03/11/2026:** 6/6 SHA-256, manifiesto 95/95, 59/59 pruebas y backfill reproducible; inserción de 6.480 lecturas en PostgreSQL 16 local en 0,12–0,14 s.
 
-# **9. Decisiones Asumidas por Recomendación**
+# **9. Resumen de decisiones del proyecto**
 
-Estas decisiones no fueron resueltas explícitamente por el equipo; se tomó la opción más simple y coherente con las reglas ya validadas. Se pueden cambiar sin afectar el resto del documento. Desde la v4.5, las decisiones 13, 17, 18 y 20 están ratificadas (sección 9.2, retirada el 18/11/2026; ver el historial de git del repositorio).
+Índice de las decisiones registradas en `00_estado-y-pendientes/registro-decisiones.md`, agrupadas por tema. El detalle de cada una y su evidencia están en el registro; las reglas que afectan ya están escritas en las secciones 1 a 8.
 
-| # | Decisión | Dónde aplica |
-| :---- | :---- | :---- |
-| 1 | Si la personalidad que corresponde por tipo de vivienda y zonas no existe o está inactiva, se usa *Consumo eficiente* | Regla X |
-| 2 | La versión del modelo es una constante del código | Regla IV |
-| 3 | Recuperar al arrancar las horas faltantes del simulador | Regla IV |
-| 4 | RLS por membresía activa; retención sin borrados salvo cuenta eliminada | Reglas I y XIX |
-| 5 | Eliminar cuenta: borrar datos personales, conservar los del hogar y eliminar el hogar si era el único miembro | Regla IX |
-| 6 | El tipo de vivienda se pide en el onboarding (regla original) y los demás datos del hogar son Fase 2 | Reglas X y XVIII |
-| 7 | Agregar `trabajo_estudio_casa` (opcional) a `hogares` | Tabla 4 |
-| 8 | `base_comparacion` obligatorio con valor por defecto `promedio` | Tabla 3 |
-| 9 | Catálogo inicial de 5 alertas y 3 reglas de consejos, con sus claves anti-duplicado | Reglas XIV y XV |
-| 10 | Vigencia de consejos medida desde `created_at`, sin campos nuevos | Regla XV |
-| 11 | Permisos "ver consumo" y "ver historial" reemplazan las cards de datos por un mensaje (saludo visible; la campana depende del permiso de recibir alertas) | Regla XVII |
-| 12 | Saludo por franjas horarias de Bogotá | Regla XII |
-| 13 | Nombres visibles de zona (Cocina, Sala, Dormitorio, Baño, Lavandería, Oficina, Terraza, Garaje, Cuarto de servicio) | Regla XII |
-| 14 | Un nuevo `vigente_desde` de tarifa debe ser posterior al vigente | Regla XVI |
-| 15 | Estrato con opciones de 1 a 6 | Regla XVIII |
-| 16 | La fila de `perfil_transicion` se crea solo si se llena algo | Regla XVIII |
-| 17 | Las 4 zonas básicas aparecen marcadas y no se pueden desmarcar en apartamento, casa, dúplex y casa campestre | Regla X (RN-X-09) |
-| 18 | Apartaestudio con 5 zonas queda como *Consumo eficiente*, sin importar si la quinta es oficina o lavandería | Regla X (RN-X-04) |
-| 19 | Dúplex sigue las mismas reglas de zonas y de asignación que casa y apartamento | Reglas X |
-| 20 | Casa campestre se calcula como una casa subiendo un nivel, con tope en amplio; solo con básicas queda en *Consumo intermedio* | Regla X (RN-X-04) |
-| 21 | Si el hogar no tiene una zona que contempla su personalidad, el consumo total baja y no se reparte entre las demás zonas | Regla IV (RN-IV-07) |
-| 22 | `ruido_config` tiene memoria e intensidad comunes a todas las zonas; el ruido por zona queda para la Fase 2 | Sección 5 y sección 2 |
-| 23 | Los valores de catálogo nuevos son `duplex`, `casa_campestre` y `cuarto_servicio` (se muestran Dúplex, Casa campestre y Cuarto de servicio) | Reglas II y III |
-| 24 | Los sorteos de cada zona se derivan de la semilla del hogar y día combinada con el tipo de zona | Sección 5 |
-| 25 | La quinta personalidad se llama *Consumo intermedio* (reemplaza el concepto de personalidad diurna) y las 5 personalidades siguen una escala de menor a mayor consumo | Tabla 12 |
-
-## **9.5 Decisiones de cierre (v4.9, 03/11/2026)**
+## **9.1 Decisiones de cierre (DC-01 a DC-58, 03/11/2026)**
 
 Tomadas con la autonomía que delegó Nicolás el 03/11/2026, después de verificar su coherencia con este documento, el contrato, el catálogo de textos y el sistema de diseño. Se consideran aprobadas salvo que Nicolás pida revertir alguna. El detalle, con su evidencia, está en `00_estado-y-pendientes/registro-decisiones.md`.
 
@@ -1153,13 +1200,72 @@ Tomadas con la autonomía que delegó Nicolás el 03/11/2026, después de verifi
 | Contrato, pruebas y documentos | DC-46 a DC-53 | Redocly como linter; contrato 0.2.5; historias v5; matriz de pruebas; Notion y credenciales (acciones externas); versiones; simulador de producción a partir del Avance 03 con `VERSION_MODELO` fija |
 | Desarrollo (03/11/2026, después del cierre) | DC-54 a DC-58 | Proyecto de Supabase existente con el esquema reconstruido desde migraciones; refactor en el repositorio existente; arquitectura cliente-servidor con monolito modular por capas y contrato primero; desarrollo con Claude Code (`CLAUDE.md` y `docs/` en el repositorio, revisión humana); tokens vigentes del artifact |
 
-# **10. Pendientes que dependen de terceros (v4.9)**
+## **9.2 Decisiones posteriores al cierre (DC-59 a DC-73, 11/11 a 26/11/2026)**
 
-Ninguno bloquea el modelo de datos. Todos están en `PENDIENTES.md` (raíz de la carpeta).
+Aprobadas en el registro de decisiones entre el 11/11/2026 y el 26/11/2026. El detalle completo está en `00_estado-y-pendientes/registro-decisiones.md`.
 
-* Crear las cuentas de Render y EAS (Supabase y Brevo ya existen desde el 08 y 10/11/2026; el paso a desarrollo se autorizó el 07/11/2026).
-* Correr el lint oficial del contrato (`npx @redocly/cli lint`) en un equipo con acceso a npm.
-* Medir el backfill en Render + Supabase (criterio de 10 s, RN-X-03).
-* Probar en Android e iOS, con lectores de pantalla, texto grande y simulación de daltonismo (pico D17).
-* Notion: asignar responsables y fechas, crear las tareas faltantes y mover las credenciales a un gestor.
-* Probar en Supabase las plantillas de correo y las variables `{{ }}`.
+| ID | Tema | Resumen |
+| :---- | :---- | :---- |
+| DC-59 | Ramas y commits | Ramas de refactorización `<tipo>/<descripcion>` sin `chore`; ramas personales `<Persona>/feat-<Tema>`; commits `tipo(alcance): descripción`, tipo en inglés y descripción en español |
+| DC-60 | Atribución | Ningún commit, PR ni comentario muestra a Claude como coautor |
+| DC-61 | Revisión de PR | Los PR hacia `main` exigen la aprobación de otra persona; los de ramas del equipo los acepta su responsable |
+| DC-62 | Idioma del código | Código en inglés con la convención de cada lenguaje; no se renombran el contrato, las tablas, la documentación, el catálogo es-CO, los componentes del sistema de diseño, `VERSION_MODELO` ni los archivos de rutas de expo-router |
+| DC-63 | Gráficos | Gauge y anillo de consumo con `react-native-svg`; barras, línea y anillo de zonas con `react-native-gifted-charts`; barra de progreso con vistas simples; relleno `min(potencia_kw ÷ (referencia_kw × 1,6), 1)` (sección 6.19) |
+| DC-64 | `scheme` | `app.json` usa el esquema `zentheris` |
+| DC-65 | Ramas existentes | Primero el PR de refactorización hacia `main`; después dos PR de alineación hacia las ramas del equipo |
+| DC-66 | Fuentes abiertas | Inter y JetBrains Mono van como archivos en `app/assets/fonts/` con su `OFL.txt`; Satoshi sigue sin versionarse y, si falta, se usa Inter (DC-06) |
+| DC-67 | Props de componentes | Las props siguen en español, como en `index.d.ts` (`valor`, `estado`, `tarifaVigente`…) |
+| DC-68 | Cadena de PR | PR en cadena con «Create a merge commit», fusión de abajo hacia arriba, «Depende de #N» y borrado de la rama fusionada |
+| DC-69 | Abreviaturas y tiempo relativo | «k» con 1 decimal que se omite si es cero; negativos con guion y redondeo alejándose de cero; cortes de «Ahora» a «dd/mm» (RN-XII-08; corregida el 02/12/2026) |
+| DC-70 | Original y copia | Archivos_Zentheris es el original y el repositorio la copia; `MANIFIESTO.md` lleva la correspondencia |
+| DC-71 | Meta del mismo día | La anterior queda `inactiva` con `fecha_fin` vacía y rige la más reciente (RN-XVI-04, tabla 14) |
+| DC-72 | Límite de invitaciones | 20 por hogar al día, contando canceladas; la 21 responde `409 LIMITE_INVITACIONES_DIARIO` (RN-X-05) |
+| DC-73 | Tarifa con mes futuro | El servidor también la rechaza (`error.campo.vigencia_futura`) (RN-XVI-05) |
+
+Cierre de la fase 10 del backend (26/11/2026): meta, tarifa, Fuentes de datos y límite de invitaciones quedaron implementados en el contrato 0.2.10 (DC-71 a DC-73).
+
+# **10. Pendientes externos (al 02/12/2026)**
+
+Ninguno bloquea el modelo de datos. La lista viva, con responsables y fechas, es `PENDIENTES.md` (raíz de la carpeta, versión 15 del 26/11/2026).
+
+**Resueltos desde la v4.9:**
+
+* Cuenta y servicio de Render publicados (22/11/2026).
+* Lint oficial del contrato con Redocly sin errores; corre en cada PR del repositorio (19/11/2026).
+* Backfill medido en Render con Supabase real: p95 de 2,76 s en el peor caso de 9 zonas, frente al límite de 10 s, así que la creación del hogar sigue síncrona (RN-X-03, 26/11/2026).
+* «Confirm email» activado en Supabase (RN-IX-03, 26/11/2026).
+
+**Siguen abiertos:**
+
+* Decidir cómo cubrir el arranque lento del servidor dormido, que tarda de 27 a 32 s frente a los 15 s que espera la app (`PENDIENTES.md`, A-3).
+* Probar en Android e iOS, con lectores de pantalla, texto grande y simulación de daltonismo (pico D17) (G-1, etapa 2).
+* Probar los correos reales y las plantillas de Supabase con sus variables `{{ }}` (G-1).
+* Crear la cuenta de EAS para las compilaciones de la app.
+* Dominio propio para el correo de Brevo, porque hoy los correos llegan a spam (H-5).
+* Notion: asignar responsables y fechas, crear las tareas faltantes y mover las credenciales a un gestor (I-6).
+
+# **Anexo · Historial de versiones**
+
+Cambios de cada versión anterior, de la más reciente a la más antigua. Las secciones, decisiones y pendientes que se mencionan corresponden al documento de cada momento: algunas se renumeraron o retiraron después (por ejemplo, §7.2, §9.1 a 9.4 y la lista de decisiones asumidas). Los cambios de la versión vigente (v4.10) están al inicio del documento.
+
+**Base: versión 4.9 · 03/11/2026 (reducida el 18/11/2026).** Se retiraron, sin cambiar ninguna regla, §7.2, §9.1 a 9.4, «Parte 2: Explicación sencilla» y «Resumen de cambios frente al diccionario v3.1»; el texto completo del 05/11/2026 sigue en el historial de git del repositorio. Fuentes: v4.8 y el registro de decisiones de cierre de pendientes del 03/11/2026 (`00_estado-y-pendientes/registro-decisiones.md`, DC-01 a DC-58, tomadas con la autonomía que delegó Nicolás) y la calibración de umbrales v1 (`04_datos-simulados/calibracion-umbrales-v1/`). Fuentes de la v4.8: v4.6, pedido de Nicolás del 02/11/2026 de pintar el pico en rojo y de evitar que se confunda con «Crítico»; v4.5, revisión de Nicolás del 02/11/2026 sobre las pantallas v4.5 en Figma, v4.4, decisiones de Nicolás del 02/11/2026 sobre la propuesta v4.5 y la revisión de la v4.4, contrato API `zentheris-api` 0.2.5 (sustituye a la 0.2.4 de la v4.8), acta 04 de `perfiles_simulacion` y paquete Avance 03 (conjuntos calibrados v1.0).
+
+**Estado:** la estructura de datos está cerrada (D-SQL-1 a D-SQL-5 resueltas en la v4.9, sección 3) y los umbrales de estado quedaron calibrados (v1, sección 8). Con este documento se puede crear la base de datos en Supabase y construir la interfaz y el backend sin cambios adicionales de modelo. La base de datos **aún no está creada**: se crea cuando Nicolás autorice el paso a desarrollo. Lo que sigue abierto depende de terceros (sección 10). La v4.4 mantiene las 18 tablas y los catálogos de la v4.3: sus cambios son de reglas, definiciones de diseño pendiente y cierre de los parámetros de simulación.
+
+**Cambios de la v4.9 (03/11/2026):** cierre de los pendientes previos al backend (registro DC-01 a DC-58, sección 9.5): (1) umbrales normal/elevado/crítico calibrados con el simulador (RN-XI-07, archivo `umbrales-estado.v1.json`); (2) definición de referencias, comparación entre periodos, pico y proyección al cierre (RN-XI-03, RN-XI-04, RN-XIII-01, RN-XIII-03, RN-XIII-05); (3) generación horaria por recuperación antes de cada consulta y evaluación de alertas solo sobre horas en vivo (RN-IV-05, RN-XIV-07); (4) backfill síncrono confirmado con medición local e inserción por lotes (RN-X-03); (5) cierre del modelo D-SQL-1 a D-SQL-5: `hogar_miembros.usuario_id` e `invitaciones_hogar.invitado_por` opcionales con borrado a nulo, `hogares.perfil_simulacion_id` obligatorio, restricciones de coherencia y RLS (sección 3); (6) Supabase, SMTP (Brevo), contraseña, Storage y JWT (RN-I-02, RN-IX-02, RN-IX-03); (7) formatos de `regla_origen`, `clave_evento` y `consejos.categoria`; (8) transición energética ratificada fuera del MVP. Sigue en 18 tablas, sin columnas nuevas. El documento v4.8 queda como histórico.
+
+**Cambios de la v4.8 (02/11/2026):** decisiones de Nicolás sobre el catálogo de textos: (1) la referencia del cierre de mes (alerta RN-XIV-07 y consejo general de RN-XV-07) es siempre la del hogar (meta activa o promedio histórico), porque la alerta es única por hogar; la preferencia `base_comparacion` de cada miembro solo cambia las cards individuales (RN-XI-03, RN-XI-04, RN-XVI-03); (2) al cerrar sesión en Onboarding o Invitación recibida, la ficha de usuario (RN-IX-01) persiste; solo se cancela la creación del hogar. Sin tablas nuevas ni cambios de campos: siguen 18 tablas. **Pendiente:** verificación de las plantillas de correo de Supabase y revisión en dispositivo de los textos.
+
+**Cambios de la v4.7 (02/11/2026):** a pedido de Nicolás, el pico del gráfico se pinta en rojo claro (`chart/peak` = #F59099, red-400 de la paleta), no en cian. Para que no se confunda con el estado crítico (`status/error` #EF4444), RN-XIII-03 fija una regla de separación: el pico no usa componentes de estado ni la palabra de estado, su etiqueta es neutra y el rojo de estado queda solo para «Crítico» (D17, que reemplaza a D12 y ajusta la D5). Sin tablas nuevas ni cambios de campos: siguen 18 tablas. **Pendiente:** verificar en dispositivo y con daltonismo; no hay accesibilidad certificada. El documento v4.6 queda como histórico.
+
+**Cambios de la v4.6 (02/11/2026):** a partir de la revisión de Nicolás de las pantallas v4.5 en Figma: (1) el pico del gráfico lleva un color propio, el cian `chart/peak` (#38BDF8), además de la etiqueta «Pico»; sigue sin rojo ni amarillo (RN-XIII-03, D12, que ajusta la D5); (2) «Cerrar sesión» tiene un segundo punto de acceso, en el Onboarding y en la Invitación recibida, con el alcance de cancelar la creación del hogar (RN-IX-08, D13); (3) queda aprobada la lista de operadores de la tarifa (RN-XVI-05, D14) y los íconos de Lavandería, Terraza, Garaje y Cuarto de servicio (D15); (4) el anillo de distribución por zona queda vigente en Historial (RN-XIII-04, D16). No hay tablas nuevas ni cambios de campos: siguen 18 tablas. El documento anterior (v4.5) queda como histórico.
+
+**Cambios de la v4.5 (02/11/2026):** Nicolás aceptó como decisión todas las recomendaciones de la propuesta v4.5 y de la revisión de la v4.4: (1) la card «Todo bajo control» solo aparece sin consejos pendientes (RN-XV-02, §7.2); (2) el anillo de zonas agrupa en «Otras zonas» desde la quinta zona y la lista muestra todas (RN-XIII-04); (3) formato numérico es-CO con decimales por unidad (RN-XII-08); (4) el pico se marca sin rojo, con la etiqueta «Pico»; el rojo queda para el estado crítico (RN-XIII-03); (5) el acumulado de hoy respeta el interruptor personal de comparación (RN-XI-04); (6) el estado `expirada` de las invitaciones se calcula al consultar (RN-X-05); (7) las alertas no leídas nunca se ocultan (RN-XIV-05); (8) una alerta por regla y zona al día, dicho de forma explícita (RN-XIV-08); (9) vigencia de los consejos pendientes de 7 días (RN-XV-05); (10) correcciones editoriales en §3, §4 y §6.5; (11) quedan ratificadas las decisiones 13, 17, 18 y 20 (sección 9.2). No hay tablas nuevas ni cambios de campos: siguen 18 tablas.
+
+**Cambios de la v4.4:** (1) el backfill forma parte de la transacción de creación del hogar y, si falla, no queda nada creado (RN-X-03); (2) el backend envía el correo de invitación y se definen los casos de invitación repetida (RN-X-05); (3) la salida del administrador es en dos pasos con las pantallas existentes (RN-II-04, RN-X-07); (4) Fuentes de datos oculta los valores en kW sin el permiso de ver consumo actual (RN-XVI-06, RN-XVII-01); (5) la ficha del usuario se crea en el primer acceso con sesión (RN-IX-01); (6) las invitaciones pendientes solo las ve el administrador (RN-X-08, RN-XVI-07); (7) la foto se sube directamente a Storage (RN-I-02); (8) los mensajes por estado se entregan como códigos (RN-XI-09); (9) la personalidad es un dato interno y el backend verifica membresía, rol y permiso en cada llamada (RN-X-04, RN-I-03); (10) los parámetros de las 5 personalidades quedan cerrados con el acta 04 y la semilla usa SHA-256 (secciones 5 y 8.1); (11) nota en la tabla 12 sobre la cocina de *Consumo compacto*; (12) tres definiciones de diseño pendiente, sin pantallas nuevas ni cambios de navegación (sección 7); (13) nuevo apartado 9.1 con las decisiones aceptadas por Nicolás y pendientes actualizados (secciones 9 y 10).
+
+**Cambios de la v4.3:** (1) la personalidad de simulación ya no se asigna al azar: se asigna por tipo de vivienda y zonas elegidas (RN-X-04), con 5 personalidades descritas en la tabla 12; (2) el catálogo de vivienda cambia a `apartamento`, `casa`, `apartaestudio`, `duplex` y `casa_campestre` (se quitan `cuarto` y `otro`); (3) el catálogo de zonas pasa de 6 a 9 (se agregan `terraza`, `garaje` y `cuarto_servicio`); (4) se definen las restricciones de zonas por tipo de vivienda y los filtros de la pantalla de onboarding (RN-X-02 y RN-X-09); (5) `perfiles_simulacion` agrega 3 columnas de base y `curva_horaria` pasa a ser una curva base más curvas propias por zona; (6) el simulador genera consumo solo para las zonas del hogar y no reparte el consumo de las zonas ausentes (RN-IV-07); (7) el modelo matemático (sección 5) usa curva y ruido por zona, con `ruido_config` común a todas las zonas, e incluye la estructura de los campos JSON; (8) se reescribe la condición de validez 6; (9) se corrige el ejemplo de Andrés; (10) la memoria e intensidad del ruido por zona queda como posible implementación futura (sección 2).
+
+**Cambios de la v4.2:** (1) `perfiles_simulacion` lista las 6 columnas de base, incluida lavandería; (2) `metas_consumo` agrega `fecha_inicio` y `fecha_fin`; (3) las vigencias de tarifa y de meta usan intervalo con el fin excluido; (4) se confirma `inactivo` como estado de membresía; (5) `clave_evento` es única; (6) `consejos_usuario` valida el estado contra la fecha; (7) la campana se muestra solo a quien tiene el permiso de recibir alertas; (8) cada hogar tiene una sola fuente principal.
+
+**Cambios de la v4.1:** Cerrar sesión queda solo en Configuración; el bloqueo por falta de permiso afecta solo las cards de datos (el saludo y la campana siguen visibles); los catálogos iniciales de alertas y consejos son ampliables; el texto de alerta crítica pasa a "Consumo crítico".

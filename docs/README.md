@@ -5,7 +5,8 @@ Copia de las fuentes vigentes de Archivos_Zentheris para el desarrollo, que hace
 | Carpeta | Contenido |
 |---|---|
 | `reglas/` | Documento maestro |
-| `decisiones/` | Registro DC-01 a DC-70 |
+| `requerimientos/` | Especificación de requerimientos del MVP (RF, RNF, restricciones de diseño y parámetros de cálculo) |
+| `decisiones/` | Registro DC-01 a DC-73 |
 | `api/` | Contrato OpenAPI + `redocly.yaml` + validador |
 | `supabase/` | Especificación de la base, RLS, Storage y variables de entorno |
 | `datos/` | Umbrales v1, motor de referencia, pruebas, perfiles y Avance 03 (zip) |

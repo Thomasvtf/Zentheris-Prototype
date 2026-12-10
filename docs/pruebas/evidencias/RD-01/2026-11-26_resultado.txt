@@ -1,0 +1,5 @@
+Medición RD-01 · 26/11/2026 22:44 · 3 ciclo(s), 20 min de espera
+Ciclo 1 · 23:04 · primera 32.4 s (200) · segunda 0.17 s (200) · SUPERA el límite de 15 s de la app
+Ciclo 2 · 23:25 · primera 32.3 s (200) · segunda 0.21 s (200) · SUPERA el límite de 15 s de la app
+Ciclo 3 · 23:46 · primera 26.7 s (200) · segunda 0.17 s (200) · SUPERA el límite de 15 s de la app
+RESULTADO: NO PASA (peor primera llamada 32.4 s, límite 15 s)

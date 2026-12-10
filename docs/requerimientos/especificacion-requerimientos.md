@@ -1,8 +1,8 @@
 # Zentheris · Especificación de requerimientos del MVP
 
-Versión 2.3 · Consolidada MVP · 02/12/2026 (America/Bogota). Reemplaza a las versiones 2.0, 2.1 y 2.2 y a «Zentheris - Especificación de Requerimientos vFinal».
+Versión 2.3 · Consolidada MVP · 02/12/2026 (America/Bogota). Reemplaza a las versiones 2.0, 2.1 y 2.2 y a «Zentheris - Especificación de Requerimientos vFinal». Corrección del 10/12/2026: el alcance presenta «estrato 3 en adelante» como propuesta pendiente de fuentes, no como hecho; no cambia ningún requisito.
 
-**Alcance:** aplicación móvil para Android e iOS que permite a los hogares de estrato 3 en adelante consultar y entender su consumo de energía por zonas. En esta versión el consumo es simulado por el sistema.
+**Alcance:** aplicación móvil para Android e iOS que permite a los hogares consultar y entender su consumo de energía por zonas. En esta versión el consumo es simulado por el sistema. Población objetivo: la propuesta inicial es estrato 3 en adelante, pendiente de sustentar con fuentes sólidas; las MiPyMEs son una visión futura, fuera de esta versión.
 
 ---
 

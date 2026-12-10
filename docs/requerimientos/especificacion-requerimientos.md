@@ -1,6 +1,6 @@
 # Zentheris · Especificación de requerimientos del MVP
 
-Versión 2.3 · Consolidada MVP · 02/12/2026 (America/Bogota). Reemplaza a las versiones 2.0, 2.1 y 2.2 y a «Zentheris - Especificación de Requerimientos vFinal». Corrección del 10/12/2026: el alcance presenta «estrato 3 en adelante» como propuesta pendiente de fuentes, no como hecho; no cambia ningún requisito.
+Versión 2.3 · Consolidada MVP · 02/12/2026 (America/Bogota). Reemplaza a las versiones 2.0, 2.1 y 2.2 y a «Zentheris - Especificación de Requerimientos vFinal». Correcciones del 10/12/2026: el alcance presenta «estrato 3 en adelante» como propuesta pendiente de fuentes, no como hecho, y las restricciones de diseño pasan de RD-01 a RD-08 a RDS-01 a RDS-08 para no confundirse con los casos de rendimiento (RD) del plan de pruebas; ningún requisito cambia de contenido.
 
 **Alcance:** aplicación móvil para Android e iOS que permite a los hogares consultar y entender su consumo de energía por zonas. En esta versión el consumo es simulado por el sistema. Población objetivo: la propuesta inicial es estrato 3 en adelante, pendiente de sustentar con fuentes sólidas; las MiPyMEs son una visión futura, fuera de esta versión.
 
@@ -69,7 +69,7 @@ En la columna **Actor** de las tablas, «Miembro, Administrador» indica que el 
 | 22 | Presentación y usabilidad (no funcional) | 4 | RNF-15 a RNF-18 |
 | 23 | Mantenibilidad y evolución (no funcional) | 4 | RNF-19 a RNF-22 |
 | | **Total de requisitos no funcionales** | **22** | |
-| 24 | Restricciones de diseño | 8 | RD-01 a RD-08 |
+| 24 | Restricciones de diseño | 8 | RDS-01 a RDS-08 |
 | | **Anexo A · Parámetros de cálculo** | 6 tablas | A1 a A6 |
 
 ---
@@ -321,14 +321,14 @@ Reglas de presentación que la interfaz debe cumplir en todas las pantallas.
 
 | ID | Nombre | Actor | Descripción |
 |---|---|---|---|
-| RD-01 | Formato numérico | Todos | Los números deben llevar coma decimal y punto de miles («2,40 kW», «$14.400»): kW con 2 decimales, kWh con 1 y COP sin decimales. Los porcentajes llevan un espacio sin ruptura antes de «%» («34 %»). |
-| RD-02 | Abreviatura de miles en COP | Todos | En cards y ejes, el COP desde 1.000 se abrevia con «k» minúscula y 1 decimal que se omite si es cero, también sobre un millón (6.500 → «$6,5k», 6.000 → «$6k», 1.250.000 → «$1.250k»). Por debajo de 1.000 no se abrevia. |
-| RD-03 | Números negativos | Todos | Los negativos llevan un guion delante y, cuando el valor queda justo en la mitad, se redondean alejándose de cero (−12,5 % → «-13 %»). |
-| RD-04 | Ausencia de dato | Todos | Sin dato se muestra «—»; un consumo igual a cero se muestra como cero. |
-| RD-05 | Tiempo relativo | Todos | El tiempo de cada alerta se muestra como «Ahora» (menos de 1 min), «Hace n min» (menos de 60 min), «Hace n h» (mismo día), «Ayer» (día anterior), «Hace n días» (de 2 a 6 días) o «dd/mm» (7 días o más), en hora de Colombia. |
-| RD-06 | Indicadores de alerta | Todos | Una alerta no leída lleva un punto relleno y una leída un círculo vacío; el color indica la severidad: rojo si es crítica, amarillo si es de advertencia y verde si es informativa. |
-| RD-07 | Marca de pico | Todos | La marca de pico se reconoce por su posición y su etiqueta «Pico», no solo por el color. No usa el color, la palabra ni el ícono de «Crítico», y su color no se usa para ningún estado. |
-| RD-08 | Tipografías | Todos | La interfaz usa Satoshi en los títulos, Inter en el texto y los controles y JetBrains Mono en los valores de consumo y costo. Si Satoshi no está en la compilación, los títulos se muestran con Inter. |
+| RDS-01 | Formato numérico | Todos | Los números deben llevar coma decimal y punto de miles («2,40 kW», «$14.400»): kW con 2 decimales, kWh con 1 y COP sin decimales. Los porcentajes llevan un espacio sin ruptura antes de «%» («34 %»). |
+| RDS-02 | Abreviatura de miles en COP | Todos | En cards y ejes, el COP desde 1.000 se abrevia con «k» minúscula y 1 decimal que se omite si es cero, también sobre un millón (6.500 → «$6,5k», 6.000 → «$6k», 1.250.000 → «$1.250k»). Por debajo de 1.000 no se abrevia. |
+| RDS-03 | Números negativos | Todos | Los negativos llevan un guion delante y, cuando el valor queda justo en la mitad, se redondean alejándose de cero (−12,5 % → «-13 %»). |
+| RDS-04 | Ausencia de dato | Todos | Sin dato se muestra «—»; un consumo igual a cero se muestra como cero. |
+| RDS-05 | Tiempo relativo | Todos | El tiempo de cada alerta se muestra como «Ahora» (menos de 1 min), «Hace n min» (menos de 60 min), «Hace n h» (mismo día), «Ayer» (día anterior), «Hace n días» (de 2 a 6 días) o «dd/mm» (7 días o más), en hora de Colombia. |
+| RDS-06 | Indicadores de alerta | Todos | Una alerta no leída lleva un punto relleno y una leída un círculo vacío; el color indica la severidad: rojo si es crítica, amarillo si es de advertencia y verde si es informativa. |
+| RDS-07 | Marca de pico | Todos | La marca de pico se reconoce por su posición y su etiqueta «Pico», no solo por el color. No usa el color, la palabra ni el ícono de «Crítico», y su color no se usa para ningún estado. |
+| RDS-08 | Tipografías | Todos | La interfaz usa Satoshi en los títulos, Inter en el texto y los controles y JetBrains Mono en los valores de consumo y costo. Si Satoshi no está en la compilación, los títulos se muestran con Inter. |
 
 ---
 

@@ -98,7 +98,7 @@ Casos definidos en la matriz de pruebas del backend (`09_pruebas/`; copia en `do
 | CO-02 | Correo de recuperación de contraseña | Sistema, funcional | Compatibilidad, usabilidad | ⏳ | — |
 | CO-03 | Correo de cambio de correo | Sistema, funcional | Compatibilidad, usabilidad | ⏳ | — |
 | CO-04 | Correo de invitación al hogar | Sistema, funcional | Compatibilidad, usabilidad | ⏳ | — |
-| RD-01 | Primera llamada con el servidor dormido | Sistema, no funcional | Eficiencia de desempeño | ⏳ | — |
+| RD-01 | Primera llamada con el servidor dormido | Sistema, no funcional | Eficiencia de desempeño | ❌ | Ver historial (HZ-01) |
 | B-03 | Tiempo de crear el hogar (10 repeticiones) | Sistema, no funcional | Eficiencia de desempeño | ✅ | Ver historial |
 | R-01 a R-04 | Seguridad por fila y fotos (detalle en la matriz) | Integración, no funcional | Seguridad | ⏳ | — |
 | I-01 | Sensor y zona del mismo hogar (detalle en la matriz) | Integración, funcional | Seguridad | ⏳ | — |
@@ -182,10 +182,12 @@ Apoyo para R e I: el entorno de prueba de la base ya tiene pruebas en SQL de seg
 |---|---|
 | Fuente | Guía de la app, sección de errores (tiempo de espera: 15 s; 60 s al crear el hogar), en `11_guias-de-desarrollo/`; guía del backend, sección Despliegue |
 | Entorno | Servidor publicado |
-| Condiciones previas | El servidor sin uso durante al menos 20 minutos, para que se duerma |
-| Pasos | 1. Llamar a la ruta de salud y medir el tiempo. 2. Repetir enseguida y medir |
-| Resultado esperado | La primera respuesta llega antes de 15 s, el tiempo de espera de la app; si no, se anota como hallazgo, porque la app mostraría «tiempo agotado». La segunda llamada es rápida |
-| Automatizada | No |
+| Condiciones previas | El servidor sin uso durante al menos 20 minutos, para que se duerma (el plan gratuito de Render se duerme tras unos 15 minutos sin llamadas). Nadie debe usar el servidor publicado mientras dura la prueba. No empezar antes de 20 minutos después de una fusión a `main`: Render se actualiza y queda despierto |
+| Programa | `09_pruebas/scripts/medir_rd01.py`. Desde `api/`: `uv run python <ruta-del-programa>` (3 ciclos, unos 65 minutos; `--ciclos 1` para uno solo). No usa claves ni escribe en la base |
+| Pasos a mano | 1. Esperar 20 minutos sin usar el servidor. 2. Abrir en el navegador la ruta de salud del servidor publicado (`/api/v1/salud`) y medir con un cronómetro hasta que aparezca la respuesta. 3. Recargar enseguida y medir otra vez. 4. Repetir el ciclo 3 veces |
+| Resultado esperado | La primera respuesta llega antes de 15 s, el tiempo de espera de la app; si no, se anota como hallazgo, porque la app mostraría «tiempo agotado». La segunda llamada es rápida. Si la primera tarda menos de 3 s, el servidor no estaba dormido y ese ciclo no cuenta |
+| Evidencia | `09_pruebas/evidencias/RD-01/` |
+| Automatizada | Con programa de apoyo; se lanza a mano |
 
 #### B-03 · Tiempo de crear el hogar
 
@@ -302,7 +304,7 @@ Defectos encontrados al ejecutar. Cada uno se lleva también a la lista de pendi
 
 | Hallazgo | Caso | Severidad | Qué pasó | Pendiente | Estado |
 |---|---|---|---|---|---|
-| — | — | — | Sin hallazgos registrados | — | — |
+| HZ-01 | RD-01 | Media | Con el servidor dormido, la primera llamada tarda entre 27 y 32 s; la app espera 15 s, así que la primera pantalla después de un rato sin uso mostraría «tiempo agotado». Reintentar funciona (la segunda llamada tarda 0,2 s). Afecta sobre todo a las demostraciones | A-3 | Abierto |
 
 ---
 
@@ -312,5 +314,6 @@ Una fila por cada ejecución manual o con programa de apoyo, la más reciente ar
 
 | Fecha | Caso | Entorno | Quién | Resultado | Evidencia |
 |---|---|---|---|---|---|
+| 26/11/2026 | RD-01 | Servidor publicado | Claude (programa de apoyo; sin claves) | ❌ Falla. 3 de 3 ciclos válidos; primera llamada 32,4 s, 32,3 s y 26,7 s (límite 15 s); segunda llamada 0,2 s. Hallazgo HZ-01 | `09_pruebas/evidencias/RD-01/` |
 | 26/11/2026 | B-03 | Servidor publicado y base real | Nicolás (programa de apoyo) | ✅ Pasa. 10 de 10 válidas; casa con 9 zonas; mínimo 2,17 s, mediana 2,56 s, p95 2,76 s (límite 10 s) | `09_pruebas/evidencias/B-03/` |
 | 22/11/2026 | B-03 (una sola medición) | Servidor publicado y base real | Nicolás | ✅ 1,9 s con 4 zonas; no cuenta como B-03 completo (pide 10 repeticiones) | Anotado en la lista de pendientes, sección «Ya hecho» |

@@ -1,6 +1,6 @@
 # **Zentheris - Reglas de Negocio y Modelo de Datos (v4.10)**
 
-**Versión 4.10 · 02/12/2026 (America/Bogota).** Sustituye a la v4.9, que queda como histórica en el historial de git del repositorio. Fuentes de esta versión: el registro de decisiones (`00_estado-y-pendientes/registro-decisiones.md`, DC-59 a DC-73, con DC-69 corregida el 02/12/2026), el contrato `zentheris-api` 0.2.10 y la especificación de requerimientos v2.3 (`08_documentacion-tecnica/requerimientos/especificacion-requerimientos.md`, RF-001 a RF-096, RNF-01 a RNF-22, RD-01 a RD-08 y Anexo A).
+**Versión 4.10 · 02/12/2026 (America/Bogota).** Sustituye a la v4.9, que queda como histórica en el historial de git del repositorio. Fuentes de esta versión: el registro de decisiones (`00_estado-y-pendientes/registro-decisiones.md`, DC-59 a DC-73, con DC-69 corregida el 02/12/2026), el contrato `zentheris-api` 0.2.10 y la especificación de requerimientos v2.3 (`08_documentacion-tecnica/requerimientos/especificacion-requerimientos.md`, RF-001 a RF-096, RNF-01 a RNF-22, RDS-01 a RDS-08 y Anexo A).
 
 **Mapa del documento:**
 

@@ -743,7 +743,7 @@ git push -u origin <tu-rama>
 | [`docs/decisiones/registro-decisiones.md`](../decisiones/registro-decisiones.md) | Por qué se decidió cada cosa (DC-*) |
 | [`docs/diseno/componentes/`](../diseno/componentes/) | Fichas de los componentes del sistema de diseño |
 | [`docs/pruebas/matriz-pruebas-backend-v1.md`](../pruebas/matriz-pruebas-backend-v1.md) | Lista de pruebas que debe pasar la API |
-| [`docs/historias/historias-usuario-v5-mvp.md`](../historias/historias-usuario-v5-mvp.md) | Las historias de usuario del MVP |
+| [`docs/historias/historias-de-usuario.md`](../historias/historias-de-usuario.md) | Las historias de usuario del MVP |
 | [`docs/guias/GUIA-2-interfaces-app.md`](GUIA-2-interfaces-app.md) y [`docs/guias/GUIA-3-backend-y-arquitectura.md`](GUIA-3-backend-y-arquitectura.md) | Explicación más larga de la app y del back |
 | `PENDIENTES.md` (solo en la carpeta `Archivos_Zentheris`, no en el repo) | La única lista de pendientes |
 | [`app/assets/fonts/README.md`](../../app/assets/fonts/README.md) | Detalle de las fuentes y de cómo instalar Satoshi |
